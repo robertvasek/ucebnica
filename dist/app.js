@@ -166,7 +166,7 @@ function render() {
   app.innerHTML = '<div class="shell' + (menuOpen ? ' menu-open' : '') + '">' +
     '<button class="mobile-shade" aria-label="Zavřít nabídku" data-action="menu"></button>' +
     '<aside class="sidebar" id="sidebar"><nav aria-label="Hlavní navigace">' +
-    '<a href="#prehled" data-action="go" data-value="home" class="brand"><span class="brand-mark">' + icon('mark') + '</span>Kvízovna</a>' +
+    '<a href="#prehled" data-action="go" data-value="home" class="brand"><span class="brand-mark">' + icon('mark') + '</span>Učebnica</a>' +
     '<div class="nav-group">' + nav('Vytvořit kvíz','plus','go','home',page === 'home') +
     nav('Zkušební sady','file','go','catalog',page === 'catalog') +
     nav('Banka otázek','book','go','bank',page === 'bank') +
@@ -178,7 +178,7 @@ function render() {
     '<div class="sidebar-bottom">' + nav(dark ? 'Světlý režim' : 'Tmavý režim',dark ? 'sun' : 'moon','theme') + '</div></aside>' +
     '<div><header class="topbar"><div class="crumbs">' +
     '<button class="icon-button menu-button" data-action="menu" aria-label="Otevřít nabídku" aria-controls="sidebar" aria-expanded="' + menuOpen + '">' + icon('menu') + '</button>' +
-    '<span class="home-crumb">Kvízovna</span><span class="crumb-arrow">' + icon('chevron') + '</span><strong>' + escapeHtml(captions[page]) + '</strong></div>' +
+    '<span class="home-crumb">Učebnica</span><span class="crumb-arrow">' + icon('chevron') + '</span><strong>' + escapeHtml(captions[page]) + '</strong></div>' +
     '<div class="top-actions">' + (page === 'home' ? '' : makeButton('Nový kvíz','go',{name:'plus',value:'home',style:'ghost'})) +
     '</div></header><main id="content" class="main' + (page === 'books' ? ' main--books' : '') + '" tabindex="-1">' + content +
     (!storageAvailable ? '<p class="form-note error" role="status">Prohlížeč nepovolil uložení. Změny platí do zavření stránky.</p>' : '') +

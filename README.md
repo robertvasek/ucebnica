@@ -1,6 +1,6 @@
-# Kvízovna
+# Učebnica
 
-Česká webová aplikace na vytváření kvízů, testování a dril na libovolné téma. Vlož učební text, poznámky nebo už připravené otázky, zkontroluj návrh a spusť kvíz.
+Česká webová aplikace pro čtení studijních knih, vlastní kvízy, testy a dril. Otevři knihu nebo vlož učební text, poznámky či hotové otázky a sestav si vlastní kvíz.
 
 - **Z podkladů** aplikace sestaví až 15 doplňovacích otázek a otázek na pojmy. Když najde vhodné možnosti ve stejném okruhu, nabídne výběr z odpovědí. Text se zpracovává přímo v prohlížeči.
 - **Hotové otázky** můžeš vložit nebo nahrát jako TXT, CSV či JSON. Podporují i více správných odpovědí a volný text.
