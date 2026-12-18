@@ -32,6 +32,8 @@ const dialog = document.querySelector('#dialog');
 const STORAGE = 'kvizovna-v1';
 const examCatalog = window.EXAM_CATALOG;
 const examSets = new Map(examCatalog.flatMap(family => family.sets.map(set => [set.id,set])));
+const atlasPractice = BookShelf.practice();
+examSets.set(atlasPractice.id, atlasPractice);
 const defaults = {sets:[], active:null, stats:{}, history:[], session:null, theme:'light'};
 let data;
 let storageAvailable = true;
@@ -40,7 +42,7 @@ try {
 } catch {
   data = {...defaults};
 }
-let page = 'home';
+let page = BookShelf.route() ? 'books' : 'home';
 let menuOpen = false;
 const BANK_PAGE_SIZE = 60;
 let bankFilter = newBankFilter();
@@ -156,18 +158,20 @@ function render() {
   const set = currentSet();
   const dark = data.theme === 'dark';
   document.documentElement.dataset.theme = data.theme;
-  const captions = {home:'Vytvořit kvíz',catalog:'Zkušební sady',set:set?.title || 'Moje sady',bank:'Otázky',history:'Historie',review:'Návrh kvízu',quiz:'Procvičování',result:'Výsledek'};
+  const captions = {home:'Vytvořit kvíz',catalog:'Zkušební sady',set:set?.title || 'Moje sady',bank:'Otázky',books:'Knihy',history:'Historie',review:'Návrh kvízu',quiz:'Procvičování',result:'Výsledek'};
   if (page === 'quiz' && data.session?.mode === 'test') captions.quiz = 'Test';
   const visible = visibleSet();
   const content = visible && !visible.questions ? waitingForSet(visible) :
-    {home, catalog, set:setHome, bank, history, review:reviewPage, quiz, result}[page](set);
+    {home, catalog, set:setHome, bank, books:BookShelf.render, history:historyPage, review:reviewPage, quiz, result}[page](set);
   app.innerHTML = '<div class="shell' + (menuOpen ? ' menu-open' : '') + '">' +
     '<button class="mobile-shade" aria-label="Zavřít nabídku" data-action="menu"></button>' +
     '<aside class="sidebar" id="sidebar"><nav aria-label="Hlavní navigace">' +
     '<a href="#prehled" data-action="go" data-value="home" class="brand"><span class="brand-mark">' + icon('mark') + '</span>Kvízovna</a>' +
     '<div class="nav-group">' + nav('Vytvořit kvíz','plus','go','home',page === 'home') +
     nav('Zkušební sady','file','go','catalog',page === 'catalog') +
-    nav('Banka otázek','book','go','bank',page === 'bank') + nav('Historie','chart','go','history',page === 'history') + '</div>' +
+    nav('Banka otázek','book','go','bank',page === 'bank') +
+    '<a class="nav-button" href="#knihy"' + (page === 'books' ? ' aria-current="page"' : '') + '>' +
+    icon('book') + '<span>Knihy</span></a>' + nav('Historie','chart','go','history',page === 'history') + '</div>' +
     (data.sets.length ? '<div class="nav-group"><p class="nav-label">Moje sady</p>' +
     data.sets.map(item => nav(item.title,'file','set',item.id,page === 'set' && item.id === set?.id,item.questions.length)).join('') + '</div>' : '') +
     '</nav>' +
@@ -176,12 +180,14 @@ function render() {
     '<button class="icon-button menu-button" data-action="menu" aria-label="Otevřít nabídku" aria-controls="sidebar" aria-expanded="' + menuOpen + '">' + icon('menu') + '</button>' +
     '<span class="home-crumb">Kvízovna</span><span class="crumb-arrow">' + icon('chevron') + '</span><strong>' + escapeHtml(captions[page]) + '</strong></div>' +
     '<div class="top-actions">' + (page === 'home' ? '' : makeButton('Nový kvíz','go',{name:'plus',value:'home',style:'ghost'})) +
-    '</div></header><main id="content" class="main" tabindex="-1">' + content +
+    '</div></header><main id="content" class="main' + (page === 'books' ? ' main--books' : '') + '" tabindex="-1">' + content +
     (!storageAvailable ? '<p class="form-note error" role="status">Prohlížeč nepovolil uložení. Změny platí do zavření stránky.</p>' : '') +
     '</main></div></div>';
   if (page === 'quiz') updateTimer();
+  if (page === 'books') BookShelf.afterRender();
 }
 function go(next) {
+  if (next !== 'books' && BookShelf.route()) historyWithoutBookHash();
   menuOpen = false;
   page = next;
   render();
@@ -189,6 +195,14 @@ function go(next) {
   window.scrollTo(0, 0);
   document.querySelector('#content').focus({preventScroll:true});
 }
+function historyWithoutBookHash() {
+  // Retain the previous book location for the browser Back button.
+  window.history.pushState(null, '', location.href.split('#')[0]);
+}
+window.addEventListener('hashchange', () => {
+  if (BookShelf.route()) go('books');
+  else if (page === 'books') go('home');
+});
 function modeCard(title, description, name, color, action) {
   return '<button class="panel mode-card" data-action="' + action + '"><span class="tint ' + color + '">' +
     icon(name) + '</span><span class="corner-arrow">' + icon('outward') + '</span><h3>' + title + '</h3><p>' + description + '</p></button>';
@@ -213,6 +227,8 @@ function setHome(set) {
     (set.questions.some(hasMedia) ? '<button type="button" class="text-button media-link" data-action="bank-media">' +
       icon('image') + ' Otázky s obrázky nebo videi ' + icon('next') + '</button>' : '') + '</div></section>' +
     sourceLinks(set,true) +
+    (set.id === atlasPractice.id ? '<div class="exam-source"><a href="#knihy">' + icon('book') +
+      ' Zpět k atlasu létání</a></div>' : '') +
     (running?.setId === set.id ? resumeCard(running) : '') +
     '<div class="mode-heading">' + section('Jak chceš trénovat?') + '</div><div class="mode-grid">' +
     modeCard('Test nanečisto',set.simulation ? 'Test na čas nebo vlastní výběr otázek.' : 'Namíchej si otázky. Výsledek uvidíš po odevzdání.','file','green','setup-test') +
@@ -304,7 +320,7 @@ function bankList(set) {
     (visible.length < matches.length ? '<div class="bank-more">' +
       makeButton('Zobrazit další otázky','bank-more',{name:'plus'}) + '</div>' : '');
 }
-function history() {
+function historyPage() {
   const rows = data.history;
   return pageHeader('Historie', 'Výsledky dokončených testů a drilů v tomto prohlížeči.') +
     (rows.length ? '<div class="history-list">' + rows.map(row => {
@@ -750,7 +766,7 @@ function resultPercent(entry,set) {
 }
 function result() {
   const entry = data.history.find(row => row.id === resultId);
-  if (!entry) return history();
+  if (!entry) return historyPage();
   const set = findSet(entry.setId);
   const pct = resultPercent(entry,set);
   const simulation = entry.simulation && set.simulation;
@@ -780,6 +796,18 @@ function result() {
 }
 
 document.addEventListener('click', event => {
+  const skip = event.target.closest('.skip');
+  if (skip) {
+    event.preventDefault();
+    document.querySelector('#content').focus();
+    return;
+  }
+  const bookLink = event.target.closest('a[href^="#knihy"]');
+  if (bookLink?.hash === location.hash && menuOpen && !event.ctrlKey && !event.metaKey && !event.shiftKey && !event.altKey) {
+    event.preventDefault();
+    go('books');
+    return;
+  }
   const button = event.target.closest('[data-action]');
   if (!button) return;
   event.preventDefault();

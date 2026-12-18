@@ -51,6 +51,10 @@ Za prvním svislítkem je správná odpověď. Pokud je odpověď jen jedna, apl
 
 Zdroj je uvedený u každé připravené sady i v její bance otázek. Obrazové podklady autoškoly a VMP se načítají z webů vydavatelů. V bance je najdeš přes filtr **Jen otázky s obrázky nebo videi**.
 
+## Knihy
+
+V hlavní nabídce otevři **Knihy**. Vizuální atlas létání obsahuje 58 výukových lekcí teorie PPL(A), slovníček a přílohu s oficiálními zdroji. Každá lekce má vlastní odkaz. Čtečka si v tomto prohlížeči pamatuje naposledy otevřenou lekci a lekce, které označíš jako přečtené. Z knihovny můžeš spustit test nebo dril se 45 autorskými otázkami k atlasu.
+
 ## Zdroje a licence
 
 Kód aplikace je pod [licencí MIT](LICENSE). Podrobnosti k otázkám, ilustraci a písmům jsou v souboru [NOTICE.md](NOTICE.md).
