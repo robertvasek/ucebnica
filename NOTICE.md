@@ -13,6 +13,11 @@ Licence MIT v tomto repozitáři se vztahuje na vlastní kód, dokumentaci a dop
 - Text, příklady, technické kresby a 45 cvičných otázek tvoří studijní materiál k atlasu. Lekce odkazují na původní dokumenty ŘLP ČR, EASA, ÚCL, LAA ČR a další zdroje podle tématu.
 - Obrazové ilustrace v `dist/books/art/` vznikly v ImageGen. Ukázkový letový profil používá smyšlená data.
 
+## Na vodě
+
+- Text, příklady, výukové kresby a 36 cvičných otázek jsou vlastní studijní materiály. Právní a odborné podklady jsou uvedené u příslušných lekcí. Příručka odkazuje na původní dokumenty SPS, e-Sbírky, IMO, IALA a dalších institucí podle tématu.
+- Obrazové ilustrace v `dist/books/water/` vznikly v ImageGen. Ukázkové rozměry, trasy a manévry v knize jsou modelové.
+
 ## Ostatní podklady
 
 - **Ilustrace katalogu.** Obrázky `dist/letiste.jpg` a `dist/covers/*.jpg` byly vytvořeny v ImageGen pro tuto aplikaci.

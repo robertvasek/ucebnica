@@ -55,6 +55,8 @@ Zdroj je uvedený u každé připravené sady i v její bance otázek. Obrazové
 
 V hlavní nabídce otevři **Knihy**. Vizuální atlas létání obsahuje 58 výukových lekcí teorie PPL(A), slovníček a přílohu s oficiálními zdroji. Každá lekce má vlastní odkaz. Čtečka si v tomto prohlížeči pamatuje naposledy otevřenou lekci a lekce, které označíš jako přečtené. Z knihovny můžeš spustit test nebo dril se 45 autorskými otázkami k atlasu.
 
+**Na vodě** je obrazová příručka s 36 lekcemi a autorskými otázkami pro rekreační plavbu, plachtění a pobřežní oblast C. Kapitoly obsahují modelové situace a odkazy na ustanovení předpisů, podklady SPS a praktické zdroje. Přehled příručky odkazuje i na oficiální zkušební sady M/M20, S/S20 a C.
+
 ## Zdroje a licence
 
 Kód aplikace je pod [licencí MIT](LICENSE). Podrobnosti k otázkám, ilustraci a písmům jsou v souboru [NOTICE.md](NOTICE.md).

@@ -32,8 +32,7 @@ const dialog = document.querySelector('#dialog');
 const STORAGE = 'kvizovna-v1';
 const examCatalog = window.EXAM_CATALOG;
 const examSets = new Map(examCatalog.flatMap(family => family.sets.map(set => [set.id,set])));
-const atlasPractice = BookShelf.practice();
-examSets.set(atlasPractice.id, atlasPractice);
+for (const set of BookShelf.practiceSets()) examSets.set(set.id, set);
 const defaults = {sets:[], active:null, stats:{}, history:[], session:null, theme:'light'};
 let data;
 let storageAvailable = true;
@@ -227,8 +226,8 @@ function setHome(set) {
     (set.questions.some(hasMedia) ? '<button type="button" class="text-button media-link" data-action="bank-media">' +
       icon('image') + ' Otázky s obrázky nebo videi ' + icon('next') + '</button>' : '') + '</div></section>' +
     sourceLinks(set,true) +
-    (set.id === atlasPractice.id ? '<div class="exam-source"><a href="#knihy">' + icon('book') +
-      ' Zpět k atlasu létání</a></div>' : '') +
+    (set.bookLink ? '<div class="exam-source"><a href="' + set.bookLink + '">' + icon('book') +
+      ' Zpět k příručce</a></div>' : '') +
     (running?.setId === set.id ? resumeCard(running) : '') +
     '<div class="mode-heading">' + section('Jak chceš trénovat?') + '</div><div class="mode-grid">' +
     modeCard('Test nanečisto',set.simulation ? 'Test na čas nebo vlastní výběr otázek.' : 'Namíchej si otázky. Výsledek uvidíš po odevzdání.','file','green','setup-test') +
