@@ -25,6 +25,7 @@ window.HOUSE_BOOK = (() => {
     shade:['U.S. DOE · Stínění oken','https://www.energy.gov/energysaver/energy-efficient-window-coverings'],
     blower:['U.S. DOE · Tlaková zkouška budov','https://www.energy.gov/energysaver/blower-door-tests'],
     vent:['U.S. DOE · Větrání celého domu','https://www.energy.gov/energysaver/whole-house-ventilation'],
+    ducts:['U.S. DOE · Vyvážené větrání a vedení vzduchu','https://bsesc.energy.gov/energy-basics/hvac-whole-house-ventilation-0'],
     recovery:['U.S. DOE · Teplotní účinnost zpětného získávání tepla','https://www.energy.gov/sites/default/files/2021-06/field-validation-smart-energy-recovery.pdf#page=45'],
     pump:['U.S. DOE · Tepelná čerpadla vzduch–vzduch a vzduch–voda','https://www.energy.gov/energysaver/air-source-heat-pumps'],
     penb:['MPO · Průkaz energetické náročnosti budovy','https://mpo.gov.cz/cz/energetika/uspory-energie/uspory-v-praxi/prukazy-energeticke-narocnosti-budov/prukaz-energeticke-narocnosti-budovy--277417/'],
@@ -53,7 +54,7 @@ window.HOUSE_BOOK = (() => {
     'Představ si stejný dům pětkrát. Jednou sleduješ, kudy nese tíhu. Podruhé tě zajímá déšť, potom teplo, vzduch a nakonec instalace.',
     ['Obálka odděluje vytápěný vnitřek od venkovního prostředí, zeminy a případných nevytápěných prostor. V řezu sleduj její uzavřený obvod. V domě s nevytápěnou půdou může vést stropem přízemí, v domě s obytným podkrovím střechou.',
      'Jedna součást může plnit víc úloh. Stěna přenáší zatížení, obvykle také omezuje únik tepla a společně s navazujícími detaily pomáhá chránit před deštěm. Na každou úlohu se dívej samostatně. V místě okna nebo prostupu se materiál změní, funkce však musí pokračovat.',
-     'V průvodci používáme modelový český rodinný dům bez suterénu s obytným podkrovím. Kresby jsou výukové a nemají měřítko. Skutečné dimenze, skladby a provedení řeší projekt pro konkrétní místo.'],
+     'V průvodci používáme modelový český rodinný dům bez suterénu s obytným podkrovím. Otoč si ho a vyber systém. Číslem pod modelem přiblížíš místo v konstrukci. Prosvícením si zobrazíš i vedení za povrchem. Model je výukový, skutečné dimenze, skladby a provedení řeší projekt pro konkrétní místo.'],
     'U.S. DOE, přenos tepla a vlhkosti obálkou; příloha k vyhlášce o dokumentaci staveb pro konkrétní výkresy.',
     'heat flow design',
     ['Kde vede tepelná obálka nad nevytápěnou půdou, když je izolace v nejvyšším stropu?','Po stropu mezi vytápěnými místnostmi a půdou.','Vždy po vnější krytině střechy.','Pouze po vnějším líci fasády.','Tepelná hranice sleduje vytápěný objem. Pokud je půda mimo něj, prochází nejvyšším stropem.'],
@@ -225,7 +226,7 @@ window.HOUSE_BOOK = (() => {
      'Plán počítá s přívodem venkovního vzduchu, odvodem z domu, prostorem na filtry a vedením rozvodů. Digestoř se řeší samostatně podle typu systému. Po montáži se větrání nastaví a změří, aby navržené průtoky dávaly smysl i ve skutečných místnostech.',
      'Větrání neřeš improvizovanými netěsnostmi. Při souběhu se spotřebičem závislým na vzduchu z místnosti se musí řešit i tlakové poměry a bezpečnost spalin podle projektu.'],
     'U.S. DOE, způsoby celodomovního větrání; EPA, větrání a kvalita vnitřního vzduchu.',
-    'vent wet',
+    'vent ducts wet',
     ['Proč je důležité domyslet průchod vzduchu mezi místnostmi?','Aby se vzduch dostal od přívodu k odvodu i při zavřených dveřích.','Protože by výměník jinak zvyšoval venkovní teplotu.','Pouze kvůli měření elektrického příkonu.','Přívod a odvod mohou být v různých místnostech. Vzduch potřebuje navrženou trasu.'],
     lab('air'));
 

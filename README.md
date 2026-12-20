@@ -57,7 +57,7 @@ V hlavní nabídce otevři **Knihy**. Vizuální atlas létání obsahuje 58 vý
 
 **Na vodě** je obrazová příručka s 36 lekcemi a autorskými otázkami pro rekreační plavbu, plachtění a pobřežní oblast C. Kapitoly obsahují modelové situace a odkazy na ustanovení předpisů, podklady SPS a praktické zdroje. Přehled příručky odkazuje i na oficiální zkušební sady M/M20, S/S20 a C.
 
-**Dům v řezu** přibližuje stavbu rodinného domu na 29 lekcích a interaktivních modelech. Součástí je průběh deseti etap stavby, model návazností a pracovní plán ke stažení v PDF. Ve všech knihách lze listovat šipkami, přejít na libovolnou stranu nebo použít obsah. Označování přečtených lekcí je volitelné.
+**Dům v řezu** přibližuje stavbu rodinného domu na 29 lekcích a interaktivních modelech. Otočné 3D řezy ukazují, kudy vedou síly, vzduch či rozvody a jak se skládá stěna. Hlavní modely mají popsané alternativní výkresy pro prohlížeče bez WebGL 2. Součástí je průběh deseti etap stavby, model návazností a pracovní plán ke stažení v PDF. Ve všech knihách lze listovat šipkami, přejít na libovolnou stranu nebo použít obsah. Označování přečtených lekcí je volitelné.
 
 ## Zdroje a licence
 

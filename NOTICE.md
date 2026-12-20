@@ -23,6 +23,8 @@ Licence MIT v tomto repozitáři se vztahuje na vlastní kód, dokumentaci a dop
 - Text, příklady, výukové modely, otázky a pracovní plán jsou vlastní studijní materiály. Zdroje k českým pravidlům i stavební fyzice jsou uvedené u jednotlivých lekcí.
 - Obrazové ilustrace v `dist/books/house/` vznikly v ImageGen. Půdorysy, řezy a časové příklady jsou výukové modely bez stavebního měřítka.
 
+- 3D prohlížeč používá Three.js 0.182.0 a jeho OrbitControls pod licencí MIT. Distribuovaný balík, zdroj vstupního modulu a [text licence](dist/books/house/vendor/THREE-LICENSE.txt) jsou ve složce `dist/books/house/vendor/`. Model domu, materiály, animované trasy a výukové scény jsou vlastní součást aplikace.
+
 ## Ostatní podklady
 
 - **Ilustrace katalogu.** Obrázky `dist/letiste.jpg` a `dist/covers/*.jpg` byly vytvořeny v ImageGen pro tuto aplikaci.

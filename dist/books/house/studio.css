@@ -91,3 +91,105 @@
   .house-diagram .house-marker { font-size: 14px; }
   .house-gates { grid-template-columns: minmax(0,1fr); }
 }
+
+.house-view[hidden], .house-view-anchor[hidden], .house-choices[hidden], .house-toggle[hidden] { display: none; }
+.house-view { border-block: 1px solid var(--house-rule); }
+.house-view-canvas {
+  position: relative;
+  height: clamp(330px,49vw,525px);
+  isolation: isolate;
+  overflow: hidden;
+  background: #e8e4da;
+  overscroll-behavior: contain;
+}
+.house-view-canvas canvas { display: block; width: 100%; height: 100%; cursor: grab; }
+.house-view-canvas canvas:active { cursor: grabbing; }
+.house-view-tag {
+  position: absolute;
+  top: 10px;
+  left: 12px;
+  padding: 3px 8px;
+  color: #324032;
+  background: rgb(255 254 248 / .91);
+  border: 1px solid #d5cdbb;
+  border-radius: 5px;
+  font-size: .73rem;
+  font-weight: 700;
+  pointer-events: none;
+}
+.house-view-anchors { position: absolute; inset: 0; pointer-events: none; }
+.house-view-anchor {
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border: 2px solid var(--pin,var(--house-accent));
+  border-radius: 50%;
+  color: #18272c;
+  box-shadow: 0 1px 5px #1121223b;
+  background: #fffaf0;
+  font-size: .78rem;
+  line-height: 1;
+  font-weight: 800;
+}
+.house-view-anchor[data-selected="true"] { border-color: #132d45; background: #f7d983; z-index: 1; }
+.house-view-tools {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  flex-wrap: wrap;
+  gap: 7px;
+  padding: 9px 13px;
+  border-top: 1px solid var(--house-rule);
+  background: var(--surface);
+}
+.house-view-turn, .house-view-presets { display: flex; flex-wrap: wrap; gap: 5px; }
+.house-view-tools .button { min-height: 35px; padding: 4px 8px; }
+.house-view-turn .button { min-width: 37px; font-size: 1.01rem; }
+.house-view-presets .button { font-size: .8rem; }
+.house-view-points {
+  display: grid;
+  grid-template-columns: repeat(auto-fit,minmax(min(158px,100%),1fr));
+  border-top: 1px solid var(--house-rule);
+  background: var(--house-surface);
+}
+.house-view-points:empty { display: none; }
+.house-view-point {
+  color: var(--ink);
+  text-align: left;
+  background: none;
+  border: 0;
+  padding: 9px 11px;
+  display: grid;
+  grid-template-columns: 24px minmax(0,1fr);
+  gap: 7px;
+  min-height: 54px;
+  align-content: start;
+  align-items: start;
+  font-weight: 700;
+  line-height: 1.3;
+}
+.house-view-point > span:first-child {
+  display: grid;
+  place-items: center;
+  height: 24px;
+  width: 24px;
+  color: #18272c;
+  background: #fffaf0;
+  border: 2px solid var(--pin,var(--house-accent));
+  border-radius: 50%;
+  font-size: .75rem;
+}
+.house-view-point small { display: block; margin-top: 2px; font-weight: 400; }
+.house-view-point:hover, .house-view-point[aria-pressed="true"] { background: var(--house-blueprint); }
+.house-has-model:not(.house-has-graph) [data-house-board] { display: none; }
+.house-has-graph .house-board { border-block-start: 0; }
+@media (max-width: 580px) {
+  .house-view-canvas { height: 332px; }
+  .house-view-tools { padding: 7px 9px; }
+  .house-view-point { font-size: .85rem; }
+  .house-view-point small { font-size: .78rem; }
+}
