@@ -197,3 +197,32 @@
 }
 .atlas-lab-photo img { aspect-ratio: 2 / 1; }
 .atlas-spread img { aspect-ratio: auto; }
+
+.book-shelf { display: grid; gap: clamp(20px, 3vw, 37px); }
+.atlas-cover--water { background: #103645; border-color: #244c5d; }
+.atlas-cover--water .atlas-kicker { color: #b9dbe0; }
+.atlas-cover--water .atlas-cover-copy > p:not(.atlas-kicker) { color: #e3eef0; }
+.atlas-cover--water .atlas-cover-meta { color: #c4dce0; }
+.atlas-cover h1 {
+  font: 500 clamp(2.6rem, 4.65vw, 4.9rem)/1.03 var(--atlas-serif);
+  letter-spacing: -.042em;
+  margin-block: 14px;
+  overflow-wrap: break-word;
+  text-wrap: balance;
+}
+.water-chart { display: block; width: 100%; height: auto; }
+.water-chart text {
+  fill: #fff3d4;
+  stroke: #173a48;
+  stroke-width: 2.4px;
+  paint-order: stroke;
+  font: 700 18px/1 'DM Sans',system-ui,sans-serif;
+}
+.water-panel { border-color: color-mix(in srgb,var(--border),#497887 25%); }
+.water-panel .atlas-explain { background: var(--blue-soft); }
+.water-panel .button[aria-pressed="true"] { background: var(--blue); border-color: var(--blue); }
+[data-theme="dark"] .water-panel .button[aria-pressed="true"] { color: #172936; }
+@media (max-width: 600px) {
+  .water-chart text { font-size: 19px; }
+  .atlas-cover h1 { font-size: clamp(2.4rem,10.7vw,3.35rem); }
+}
