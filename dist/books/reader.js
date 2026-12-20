@@ -86,7 +86,7 @@ window.BookShelf = (() => {
       (glyph && after ? icon(glyph) : '') + '</a>';
   }
 
-  function createBook(book) {
+  function createBook(book, visuals, theme = '') {
     const base = root + '/' + book.id;
     const storageKey = 'kvizovna-book-' + book.id;
     const byId = new Map(book.lessons.map(lesson => [lesson.id, lesson]));
@@ -104,7 +104,7 @@ window.BookShelf = (() => {
     try {
       const saved = JSON.parse(localStorage.getItem(storageKey) || 'null');
       if (Array.isArray(saved?.read)) progress.read = [...new Set(saved.read.filter(id => studyIds.has(id)))];
-      if (studyIds.has(saved?.last)) progress.last = saved.last;
+      if (byId.has(saved?.last)) progress.last = saved.last;
     } catch {
       // The reader remains usable when the browser restricts storage.
     }
@@ -144,12 +144,12 @@ window.BookShelf = (() => {
       const heading = detail ? 'h1' : 'h2';
       const description = book.description ||
         'Proč se letadlo v oblaku může zdát rovně, kde začíná řízený prostor a co se ve skutečnosti hýbe na frontě.';
-      return '<article class="atlas-cover' + (book.practiceId ? ' atlas-cover--water' : '') +
+      return '<article class="atlas-cover' + (theme ? ' atlas-cover--' + theme : '') +
         '"><div class="atlas-cover-copy"><p class="atlas-kicker">' + escapeHtml(book.subtitle) + '</p><' + heading +
         '>' + escapeHtml(book.title) + '</' + heading + '><p>' + escapeHtml(description) + '</p>' +
         '<div class="atlas-actions">' + link(start ? 'Pokračovat ve čtení' : 'Začít číst', url(start || syllabus[0]),
           {className:'button primary',glyph:'next',after:true}) +
-        (detail ? '' : link('Prohlédnout obsah',base,{className:'button'})) + '</div>' +
+        (detail ? (book.overviewLink ? link(book.overviewLink[0],url(byId.get(book.overviewLink[1])),{className:'button'}) : '') : link('Prohlédnout obsah',base,{className:'button'})) + '</div>' +
         '<div class="atlas-cover-meta"><span>' + syllabus.length + ' výukových lekcí</span><span>' + book.quiz.length + ' otázek</span>' +
         (progress.read.length ? '<span>' + count() + ' přečteno</span>' : '') + '</div></div>' +
         '<div class="atlas-cover-image">' + img(book.cover, book.coverAlt ||
@@ -157,7 +157,7 @@ window.BookShelf = (() => {
     }
     function overview() {
       return '<section class="atlas-library"><div class="atlas-lesson-top">' + link('Všechny knihy',root,{glyph:'back'}) +
-        '</div>' + cover(true) + '<section class="atlas-library-section"><h2>Ukázky z knihy</h2><div class="atlas-featured">' +
+        '</div>' + cover(true) + (book.overviewVisual ? visuals.render(book.overviewVisual) : '') + '<section class="atlas-library-section"><h2>Ukázky z knihy</h2><div class="atlas-featured">' +
         featured.map(([id,path,label]) => '<a href="' + url(byId.get(id)) + '">' + img(path, '', 'loading="lazy"') +
           '<span>' + escapeHtml(label) + icon('next') + '</span></a>').join('') + '</div></section>' +
         '<section class="atlas-library-section"><h2>Celý obsah</h2><div class="atlas-directory">' +
@@ -198,10 +198,28 @@ window.BookShelf = (() => {
       return '<dl class="atlas-example' + (radio ? ' atlas-radio' : '') + '">' + lesson.example.map(([label,desc]) =>
         '<div><dt>' + escapeHtml(label) + '</dt><dd>' + escapeHtml(desc) + '</dd></div>').join('') + '</dl>';
     }
+    function neighbor(index, offset) {
+      return book.lessons[index + offset];
+    }
+    function readingBar(lesson, index) {
+      const turn = (offset, direction, label) => {
+        const adjacent = neighbor(index, offset);
+        return adjacent ? '<a class="icon-button" href="' + url(adjacent) + '" aria-label="' + label + '" data-book-turn="' +
+          offset + '" title="' + label + '">' + icon(direction) + '</a>' :
+          '<button class="icon-button" type="button" disabled aria-label="' + label + '">' + icon(direction) + '</button>';
+      };
+      return '<nav class="atlas-reading-bar" aria-label="Listování v knize">' + turn(-1,'back','Předchozí strana') +
+        '<label class="atlas-jump"><span>Přejít na stranu</span><select data-book-jump>' +
+        topics.map(topic => '<optgroup label="' + escapeHtml(topic.title) + '">' + topic.lessons.map(item =>
+          '<option value="' + url(item) + '"' + (item === lesson ? ' selected' : '') + '>' +
+          (book.lessons.indexOf(item)+1) + '. ' + escapeHtml(item.title) + '</option>').join('') + '</optgroup>').join('') +
+        '</select></label><small class="atlas-page-count" aria-label="Strana ' + (index+1) + ' z ' +
+        book.lessons.length + '">' + (index+1) + ' / ' + book.lessons.length + '</small>' + turn(1,'next','Další strana') + '</nav>';
+    }
     function footer(lesson, index) {
-      const next = book.lessons[index + 1], previous = book.lessons[index - 1];
+      const next = neighbor(index, 1), previous = neighbor(index, -1);
       return '<footer class="atlas-lesson-footer">' + (studyIds.has(lesson.id) ?
-        '<button type="button" class="button" data-book-read="' + lesson.id + '" aria-pressed="' +
+        '<button type="button" class="button ghost" data-book-read="' + lesson.id + '" aria-pressed="' +
         progress.read.includes(lesson.id) + '">' + icon('check') + '<span>' +
         (progress.read.includes(lesson.id) ? 'Přečteno' : 'Označit za přečtené') + '</span></button>' : '') +
         '<div class="atlas-page-turn">' +
@@ -212,25 +230,26 @@ window.BookShelf = (() => {
     }
     function reader(lesson) {
       const index = book.lessons.indexOf(lesson);
-      const lab = lesson.interactive && (book.practiceId ? window.WaterVisuals : window.AtlasLab).render(lesson.interactive);
+      const lab = lesson.interactive && visuals.render(lesson.interactive);
       const visual = lab || (lesson.diagram ?
         picture(lesson.diagram, lesson.diagramAlt, lesson.caption,'atlas-technical') :
         (lesson.photo ? picture(lesson.photo,lesson.photoAlt,lesson.caption) : ''));
       const photoAfter = (lab || lesson.diagram) && lesson.photo ? picture(lesson.photo,lesson.photoAlt,lab ? lesson.caption : '') : '';
       return '<div class="atlas-reader">' + contents(lesson) + '<article class="atlas-lesson">' +
         '<div class="atlas-lesson-top">' + link(book.title, base, {glyph:'back'}) +
-        '<small>' + (studyIds.has(lesson.id) ? (index + 1) + ' / ' + syllabus.length : 'Přílohy') + '</small></div>' +
+        '</div>' + readingBar(lesson,index) +
         '<header class="atlas-lesson-head"><p class="atlas-kicker">' + escapeHtml(book.sections[lesson.chapter]) + '</p>' +
         '<h1>' + escapeHtml(lesson.title) + '</h1><p class="atlas-intro">' + escapeHtml(lesson.intro) + '</p></header>' +
         definitions(lesson) + visual + '<div class="atlas-prose">' +
         lesson.body.map(text => '<p>' + escapeHtml(text) + '</p>').join('') + '</div>' +
-        photoAfter + example(lesson) + (lesson.showPractice ? practiceLinks() : '') +
+        photoAfter + example(lesson) + (lesson.download ? '<p class="atlas-actions"><a class="button" href="books/' + escapeHtml(lesson.download[0]) + '" download>' + icon('file') + ' ' + escapeHtml(lesson.download[1]) + '</a></p>' : '') +
+        (lesson.showPractice ? practiceLinks() : '') +
         (lesson.question ? '<details class="atlas-question"><summary><span>Vyzkoušej si</span><strong>' +
           escapeHtml(lesson.question) + '</strong></summary><p>' + escapeHtml(lesson.answer) + '</p></details>' : '') +
         sources(lesson) + footer(lesson,index) + '</article></div>';
     }
     function afterRender(lesson) {
-      if (lesson && studyIds.has(lesson.id) && progress.last !== lesson.id) {
+      if (lesson && progress.last !== lesson.id) {
         progress.last = lesson.id;
         save();
       }
@@ -254,7 +273,11 @@ window.BookShelf = (() => {
     return {id:book.id,byId,cover,overview,reader,afterRender,markRead,practice};
   }
 
-  const books = [window.ATLAS_BOOK, window.WATER_BOOK].map(createBook);
+  const books = [
+    createBook(window.ATLAS_BOOK, window.AtlasLab),
+    createBook(window.WATER_BOOK, window.WaterVisuals, 'water'),
+    createBook(window.HOUSE_BOOK, window.HouseVisuals, 'house'),
+  ];
   function route(hash = location.hash) {
     if (hash === root || hash === root + '/') return {};
     if (!hash.startsWith(root + '/')) return null;
@@ -279,6 +302,19 @@ window.BookShelf = (() => {
   document.addEventListener('click', event => {
     const button = event.target.closest('[data-book-read]');
     if (button) route()?.book?.markRead(button);
+  });
+  document.addEventListener('change', event => {
+    if (event.target.matches('[data-book-jump]')) location.hash = event.target.value;
+  });
+  document.addEventListener('keydown', event => {
+    if (event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey ||
+      !['ArrowLeft','ArrowRight'].includes(event.key) || !route()?.lesson ||
+      document.querySelector('dialog[open]') ||
+      event.target.closest?.('button,input,textarea,select,summary,[contenteditable],[role="slider"],.atlas-lab')) return;
+    const link = document.querySelector('[data-book-turn="' + (event.key === 'ArrowLeft' ? -1 : 1) + '"]');
+    if (!link) return;
+    event.preventDefault();
+    location.hash = link.hash;
   });
   return {route,render,afterRender,practiceSets:() => books.map(book => book.practice())};
 })();

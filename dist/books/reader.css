@@ -226,3 +226,39 @@
   .water-chart text { font-size: 19px; }
   .atlas-cover h1 { font-size: clamp(2.4rem,10.7vw,3.35rem); }
 }
+
+.atlas-reading-bar {
+  position: sticky;
+  top: 0;
+  z-index: 3;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto auto;
+  align-items: end;
+  gap: 8px;
+  padding: 8px 0;
+  margin-bottom: 17px;
+  background: var(--bg);
+  border-block: 1px solid var(--border);
+}
+.atlas-jump { display: grid; min-width: 0; gap: 3px; color: var(--muted); font-weight: 700; font-size: .79rem; }
+.atlas-jump select {
+  min-width: 0;
+  width: 100%;
+  height: 38px;
+  padding: 4px 8px;
+  color: var(--ink);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  font-size: .88rem;
+}
+.atlas-page-count { min-width: 43px; align-self: end; padding-bottom: 9px; text-align: center; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.atlas-lesson-footer [data-book-read] { min-height: 34px; color: var(--muted); }
+.atlas-lesson-footer [data-book-read][aria-pressed="true"] { color: var(--green-text); background: var(--green-soft); }
+@media (max-width: 600px) {
+  .atlas-reading-bar { gap: 5px; }
+  .atlas-jump select { padding-inline: 5px; }
+}
+@media print {
+  .atlas-reading-bar, .atlas-contents, .atlas-lesson-footer { display: none; }
+}

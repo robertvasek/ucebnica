@@ -1,0 +1,93 @@
+.atlas-cover--house { color: #fff9e7; background: #193569; border-color: #24477b; }
+.atlas-cover--house .atlas-kicker, .atlas-cover--house .atlas-cover-meta { color: #d3ddf2; }
+.atlas-cover--house .atlas-cover-copy > p:not(.atlas-kicker) { color: #e8ebf3; }
+.atlas-cover--house .atlas-cover-image img { object-position: 55% 52%; }
+.atlas-cover--house .button:hover { background: #24477b; }
+.atlas-cover--house .button.primary:hover { background: #fff0c8; }
+.house-lab {
+  --house-surface: #f0f3f8;
+  --house-accent: #1c4e94;
+  --house-ink: #142746;
+  --house-blueprint: #edf2fb;
+  --house-rule: #cbd6e8;
+  border-color: var(--house-rule);
+  background: var(--surface);
+}
+[data-theme="dark"] .house-lab {
+  --house-surface: #27354b;
+  --house-accent: #c7d9ff;
+  --house-ink: #ecf1ff;
+  --house-blueprint: #202c41;
+  --house-rule: #3e5376;
+}
+.house-lab > header { padding: clamp(14px, 2.4vw, 23px) clamp(13px, 2.6vw, 25px); }
+.house-lab > header h2 { font-size: clamp(1.2rem,2.4vw,1.65rem); }
+.house-board { border-block: 1px solid var(--house-rule); background: #f6f7ee; }
+.house-diagram { display: block; width: 100%; height: auto; font-family: 'DM Sans',system-ui,sans-serif; }
+.house-diagram text {
+  font-size: 15px;
+  font-weight: 700;
+  fill: #142746;
+  stroke: #f6f7ee;
+  stroke-width: 2.1px;
+  paint-order: stroke;
+}
+.house-diagram .house-label { font-size: 21px; }
+.house-diagram .house-marker { font-size: 14px; stroke: none; }
+.house-explorer { margin-top: clamp(23px, 4vw, 44px); }
+.house-explorer .house-board { display: grid; place-items: center; }
+.house-explorer .house-diagram { max-width: 835px; }
+.house-controls {
+  display: grid;
+  grid-template-columns: repeat(auto-fit,minmax(min(158px,100%),1fr));
+  gap: 12px 17px;
+  padding: clamp(12px,2.2vw,21px) clamp(13px,2.6vw,25px);
+  align-items: start;
+}
+.house-choices { grid-column: 1 / -1; margin: 0; min-width: 0; padding: 0; border: 0; }
+.house-choices legend { padding: 0; margin-bottom: 6px; font-size: .88rem; font-weight: 700; }
+.house-choices > div { display: flex; flex-wrap: wrap; gap: 7px; }
+.house-choices .button { min-height: 41px; }
+.house-choices button[aria-pressed="true"] { background: var(--house-accent); border-color: var(--house-accent); color: #fff; }
+[data-theme="dark"] .house-choices button[aria-pressed="true"] { color: #172941; }
+.house-toggle {
+  display: flex;
+  gap: 9px;
+  align-items: center;
+  min-height: 36px;
+  padding: 5px 0;
+  color: var(--ink);
+  font-size: .91rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+.house-toggle input { width: 18px; height: 18px; flex: 0 0 auto; margin: 0; accent-color: var(--house-accent); }
+.house-range { display: grid; min-width: 0; gap: 5px; font-size: .88rem; font-weight: 600; }
+.house-range > span { display: flex; align-items: baseline; flex-wrap: wrap; gap: 3px 8px; justify-content: space-between; }
+.house-range output { font-weight: 800; color: var(--house-accent); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.house-range input { width: 100%; margin: 0; min-height: 25px; accent-color: var(--house-accent); }
+.house-result { padding: clamp(12px,2.4vw,20px) clamp(13px,2.6vw,25px); border-top: 1px solid var(--house-rule); background: var(--house-blueprint); color: var(--house-ink); }
+.house-result > strong { display: block; font-size: 1.07rem; }
+.house-result > p:not(:empty) { margin-top: 4px; max-width: 70ch; }
+.house-text-link { color: var(--house-accent); font-weight: 700; text-underline-offset: .15em; display: inline-block; padding-block: 7px 3px; }
+.house-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px 15px;
+  padding: 0;
+  margin: 9px 0 0;
+  list-style: none;
+  font-size: .87rem;
+}
+.house-legend li { display: inline-flex; gap: 6px; align-items: center; }
+.house-legend span { width: .68rem; height: .68rem; border-radius: 2px; background: var(--house-dot); }
+.house-gates { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 8px 14px; margin: 9px 0 3px; }
+.house-gates div { border-top: 1px solid var(--house-rule); padding-top: 8px; }
+.house-gates dt { color: var(--house-accent); font-weight: 800; font-size: .85rem; }
+.house-gates dd { margin: 4px 0 0; font-size: .91rem; }
+@media (max-width: 615px) {
+  .house-diagram text { font-size: 19px; }
+  .house-diagram .house-label { font-size: 22px; }
+  .house-diagram .house-marker { font-size: 14px; }
+  .house-gates { grid-template-columns: minmax(0,1fr); }
+}

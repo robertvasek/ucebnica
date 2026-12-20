@@ -18,6 +18,11 @@ Licence MIT v tomto repozitáři se vztahuje na vlastní kód, dokumentaci a dop
 - Text, příklady, výukové kresby a 36 cvičných otázek jsou vlastní studijní materiály. Právní a odborné podklady jsou uvedené u příslušných lekcí. Příručka odkazuje na původní dokumenty SPS, e-Sbírky, IMO, IALA a dalších institucí podle tématu.
 - Obrazové ilustrace v `dist/books/water/` vznikly v ImageGen. Ukázkové rozměry, trasy a manévry v knize jsou modelové.
 
+## Dům v řezu
+
+- Text, příklady, výukové modely, otázky a pracovní plán jsou vlastní studijní materiály. Zdroje k českým pravidlům i stavební fyzice jsou uvedené u jednotlivých lekcí.
+- Obrazové ilustrace v `dist/books/house/` vznikly v ImageGen. Půdorysy, řezy a časové příklady jsou výukové modely bez stavebního měřítka.
+
 ## Ostatní podklady
 
 - **Ilustrace katalogu.** Obrázky `dist/letiste.jpg` a `dist/covers/*.jpg` byly vytvořeny v ImageGen pro tuto aplikaci.
