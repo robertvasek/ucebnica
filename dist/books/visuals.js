@@ -202,7 +202,7 @@ window.AtlasLab = (() => {
         'Rozsáhlá vrstva šedých oblaků a srážky nad zvlněnou krajinou.') +
       '<header><h2>' + (cold ? 'Studený vzduch vniká pod teplý' : 'Teplý vzduch klouže po chladném klínu vzhůru') +
       '</h2><p>Čti řez od země vzhůru. Modrá označuje studený, oranžová teplý vzduch.</p></header>' +
-      frontGraphic(cold) + '<div class="atlas-cues"><p><strong>Výstup a ochlazování</strong> Stoupající vzduch se ochlazuje. ' +
+      '<div data-lab-graphic>' + frontGraphic(cold) + '</div><div class="atlas-cues"><p><strong>Výstup a ochlazování</strong> Stoupající vzduch se ochlazuje. ' +
       'Při dosažení nasycení se začnou tvořit oblaky.</p><p><strong>Co uvidíš z kabiny</strong> ' +
       (cold ? 'Při vhodné vlhkosti a nestabilitě může vznikat úzký pás přeháněk, výrazná turbulence nebo bouřky. Záleží na konkrétní situaci.' :
         'V typickém případě se oblačnost zahušťuje a snižuje už před přechodem fronty. Z rozsáhlejší vrstvy mohou padat vytrvalejší srážky.') +
@@ -346,5 +346,5 @@ window.AtlasLab = (() => {
     const [graphic, result] = sliderModels[pane.dataset.lab];
     update(pane, graphic(values), result(values));
   });
-  return {render: type => diagrams[type]()};
+  return {render: type => window.CourseModels.enhance(type,diagrams[type]())};
 })();

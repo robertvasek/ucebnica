@@ -1,0 +1,80 @@
+.course-model {
+  --house-rule: #d3ddd7;
+  --house-ink: #223b35;
+  --house-blueprint: #e8f1ec;
+}
+.course-model > [data-course-only] {
+  display: none;
+}
+.course-model.house-has-model > [data-course-only] {
+  display: block;
+}
+.course-model.house-has-model [data-course-fallback],
+.course-model.house-has-model [data-lab-graphic],
+.course-model.house-has-model [data-water-graphic] {
+  display: none;
+}
+.course-model .house-view-canvas {
+  height: clamp(330px,52vw,510px);
+}
+.course-model .course-controls {
+  padding: 0 16px 12px;
+}
+.course-model .course-choices {
+  padding: 0;
+  margin: 0 0 10px;
+}
+.course-model .course-instruction {
+  margin: 0;
+  padding: 0 16px 10px;
+  color: #435b51;
+  font-size: .88rem;
+}
+.course-switches, .course-direction {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px 15px;
+}
+.course-direction {
+  padding: 0;
+  margin: 0 0 12px;
+  border: 0;
+}
+.course-direction legend {
+  margin-bottom: 5px;
+  color: #385245;
+  font-weight: 650;
+}
+.course-direction label, .course-switch {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 34px;
+  font-size: .88rem;
+  color: #314b40;
+}
+.course-model input {
+  accent-color: #27604d;
+}
+.course-progress {
+  display: grid;
+  gap: 3px;
+  margin: 6px 0 7px;
+  font-size: .88rem;
+  font-weight: 700;
+}
+.course-progress input {
+  width: 100%;
+  min-height: 24px;
+  margin: 0;
+}
+.course-model [data-course-fallback] .atlas-lab {
+  margin: 0;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+}
+@media (max-width: 550px) {
+  .course-model .house-view-canvas { height: 288px; }
+  .course-model .course-controls { padding-inline: 12px; }
+}

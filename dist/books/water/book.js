@@ -10,6 +10,7 @@ window.WATER_BOOK = (() => {
     skills: ['SPS · Osnova praktických dovedností','https://sps.gov.cz/doklady-osob/zkousky-zpusobilosti/osnova-overeni-praktickych-dovednosti'],
     vessel: ['SPS · Malá a rekreační plavidla a jejich evidence','https://sps.gov.cz/doklady-plavidel/co-je-male-a-rekreacni-plavidlo'],
     kit: ['SPS · Povinná výbava malých plavidel','https://sps.gov.cz/files/media/doklady-plavidel/povinna-vybava-MP.pdf'],
+    lockDesign: ['US Army Corps of Engineers · Princip plnění a vypouštění komory','https://www.swt.usace.army.mil/Missions/Navigation/Locking.aspx'],
     ris: ['SPS · LAVDIS a provozní informace','https://sps.gov.cz/ris/lavdis-mobile'],
     nav: ['LAVDIS · Říční informační služby','https://www.lavdis.cz/'],
     wake: ['SPS · Výtlačný režim a rychlost','https://sps.gov.cz/index.php?qs=doz-pl%2Fplavba-ve-vytlacnem-rezimu'],
@@ -230,12 +231,12 @@ window.WATER_BOOK = (() => {
     visual('lines'));
 
   add(3,'plavebni-komora','Komora mění hladinu pod lodí',
-    'Plavební komora je uzavíratelný úsek vody mezi dvěma vraty. Změnou hladiny převede loď mezi dvěma různými výškami řeky.',
+    'Plavební komora je uzavíratelný úsek vody mezi dvěma vraty. Změnou hladiny převede loď mezi dvěma různými výškami řeky. V modelu voda proudí samospádem z vyšší hladiny k nižší.',
     ['Před příjezdem zjisti provoz a způsob domluvy. Vyčkej mimo cestu ostatních. Při vjezdu jedno zelené nebo dvě zelená světla vedle sebe umožňují vplutí. Červené se zeleným je ještě příprava na otevření, takže čekáš.',
      'Po vplutí postupuj podle pokynů obsluhy a vyvaž se na určeném místě. Při společném proplavení vplouvají malá plavidla po plavidlech, která nejsou malými. Odrazníky snižují nárazy. Během plnění či vypouštění se staráš o lana tak, aby s proměnou hladiny loď nezavěsila, netrhla nebo nenarazila.',
      'Při vyplouvání sleduj výjezdový signál a pokyny obsluhy. Připrav si směr plavby ještě před uvolněním lan a hlídej prostor před vraty.'],
     'Vyhláška č. 67/2015 Sb., §§ 82–85, čekání, stání a světelná signalizace komor; LAVDIS, provozní informace.',
-    'rules readable ris',
+    'rules readable ris lockDesign',
     ['Komora má při vjezdu červené a zelené světlo vedle sebe. Smíš vplout?','Ne. Otevření se teprve připravuje.','Ano, stačí jedno rozsvícené zelené.','Ano, pro malé lodě tento signál neplatí.','Přechodový signál s červeným a zeleným světlem znamená čekat.'],
     {...visual('lock'),...photograph('lock','Malá loď uvnitř betonové plavební komory.','Stěna komory stojí, loď se pohybuje s hladinou.')});
 
