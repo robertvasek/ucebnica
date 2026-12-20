@@ -184,6 +184,7 @@ function render() {
     '</main></div></div>';
   if (page === 'quiz') updateTimer();
   if (page === 'books') BookShelf.afterRender();
+  window.HouseView?.sync();
 }
 function go(next) {
   if (next !== 'books' && BookShelf.route()) historyWithoutBookHash();
