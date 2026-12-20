@@ -255,5 +255,5 @@ window.WaterVisuals = (() => {
     pane.querySelector('.atlas-explain p').textContent = body;
   });
 
-  return {render: kind => charts[kind]()};
+  return {render: kind => window.CourseModels.enhance(kind,charts[kind]())};
 })();

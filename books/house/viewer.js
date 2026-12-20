@@ -33,7 +33,7 @@ window.HouseView = (() => {
     root.removeFromParent();
   }
 
-  function init(pane,host) {
+  function init(pane,host,build,usesGraph) {
     const viewport=host.querySelector('[data-house-canvas]');
     const anchors=host.querySelector('[data-house-anchors]');
     const points=host.querySelector('[data-house-points]');
@@ -81,7 +81,7 @@ window.HouseView = (() => {
     },{capture:true});
     host.hidden=false;
     pane.classList.add('house-has-model');
-    pane.classList.toggle('house-has-graph',window.HouseScenes.usesGraph.has(pane.dataset.houseModel));
+    pane.classList.toggle('house-has-graph',usesGraph);
     let state,view,objects=[],flows=[],pin,selected=-1,inView=false,dirty=true,raf=0,pending,last=0;
     const projected=new T.Vector3();
     const tangent=new T.Vector3();
@@ -102,7 +102,7 @@ window.HouseView = (() => {
       const focus=new T.Vector3(...view.target);
       const span=view.width;
       const presets={
-        home:view.eye, front:[focus.x+.025,focus.y+2.6,focus.z+span],
+        home:view.eye, front:view.front ?? [focus.x+.025,focus.y+2.6,focus.z+span],
         top:[focus.x,focus.y+span,focus.z+.08],
       };
       orbit.target.copy(focus);
@@ -174,9 +174,11 @@ window.HouseView = (() => {
       }
     }
     function rebuild(values) {
-      const model=window.HouseScenes.build(pane.dataset.houseModel,values);
+      const model=build(values);
       const earlier=view;
       view=model.view;
+      renderer.setClearColor(view.background ?? '#e8e4da');
+      floor.material.color.set(view.floor ?? '#dedbd2');
       disposeContent(state);
       state=model.k.group;
       scene.add(state);
@@ -199,7 +201,12 @@ window.HouseView = (() => {
       if(!host.isConnected)return;
       if(pending&&time-last>30){
         const values=pending;pending=null;
-        rebuild(values);
+        try {
+          rebuild(values);
+        } catch (error) {
+          showFallback(error);
+          return;
+        }
         dirty=true;
       }
       const animate=inView&&!motion.matches&&!document.hidden&&flows.length>0;
@@ -275,27 +282,36 @@ window.HouseView = (() => {
         renderer.domElement.remove();
       },
     };
-    function lost(event){
-      event.preventDefault();
+    function showFallback(error){
       host.hidden=true;
       pane.classList.remove('house-has-model','house-has-graph');
       if(current===instance)current=null;
       instance.stop();
+      if(error)console.warn('3D model není v tomto prohlížeči dostupný.',error.message);
+    }
+    function lost(event){
+      event.preventDefault();
+      showFallback();
     }
     renderer.domElement.addEventListener('webglcontextlost',lost);
     return instance;
   }
 
   function sync() {
-    const pane=document.querySelector('[data-house-model] [data-house-view]')?.closest('[data-house-model]');
+    const selector='[data-house-model],[data-course-model]';
+    const pane=document.querySelector('[data-house-model] [data-house-view],[data-course-model] [data-house-view]')?.closest(selector);
     if(current?.pane===pane)return;
     current?.stop();
     current=null;
     if(!pane)return;
     const host=pane.querySelector('[data-house-view]');
     try {
-      current=init(pane,host);
-      current.update(window.HouseVisuals.read(pane));
+      const course=pane.dataset.courseModel;
+      const name=course ?? pane.dataset.houseModel;
+      const models=course ? window.CourseModels : window.HouseScenes;
+      const controls=course ? models : window.HouseVisuals;
+      current=init(pane,host,values=>models.build(name,values),Boolean(models.usesGraph?.has(name)));
+      current.update(controls.read(pane));
     } catch (error) {
       host.hidden=true;
       pane.classList.remove('house-has-model','house-has-graph');
