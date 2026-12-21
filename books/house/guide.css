@@ -17,42 +17,7 @@
   border-top: 1px solid var(--house-rule);
   background: var(--house-blueprint);
 }
-.house-select {
-  display: grid;
-  gap: 5px;
-  min-width: 0;
-  align-self: start;
-  font-size: .88rem;
-  font-weight: 720;
-}
-.house-select select {
-  min-height: 41px;
-  width: 100%;
-  min-width: 0;
-  padding: 5px 8px;
-  color: var(--ink);
-  background: var(--surface);
-  border: 1px solid var(--house-rule);
-  border-radius: 6px;
-  font: inherit;
-}
-.house-sequence, .house-phase-track { grid-column: 1 / -1; }
-.house-phase-track { display: flex; padding: 0; align-items: center; }
-.house-phase-track input {
-  width: 100%;
-  margin: 0;
-  min-height: 27px;
-  accent-color: var(--house-accent);
-}
-.house-phase-track span {
-  position: absolute;
-  inline-size: 1px;
-  block-size: 1px;
-  padding: 0;
-  overflow: hidden;
-  clip-path: inset(50%);
-  white-space: nowrap;
-}
+.house-construction .house-controls:not(:has(.house-toggle:not([hidden]))), .house-controls:empty { display: none; }
 .house-construction .house-view-canvas { height: clamp(264px,44vw,435px); }
 .house-interior .house-view-canvas { height: clamp(275px,45vw,445px); }
 .house-stage-check {
@@ -101,3 +66,17 @@
   .house-construction .house-controls { gap: 7px 12px; }
   .house-construction .house-toggle { font-size: .83rem; }
 }
+
+.house-context, .house-reading-details {
+  border-inline-start: 3px solid #aa7453;
+  padding-inline-start: 12px;
+  margin: 14px 0 19px;
+}
+.house-context a, .house-reading-details a {
+  text-decoration: underline;
+  text-underline-offset: .18em;
+}
+.house-context small { display: block; color: var(--muted); }
+.house-reading-details summary { font-weight: 720; cursor: pointer; }
+.house-reading-details ul { margin: 8px 0 0; padding-inline-start: 20px; }
+.house-reading-details li + li { margin-top: 6px; }

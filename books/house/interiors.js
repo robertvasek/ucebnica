@@ -212,8 +212,7 @@ window.HouseInteriors = (() => {
     return result;
   }
 
-  function floorheat(state){
-    const step=Number(state.layer??0);
+  function floorheat(){
     const k=M.kit();
     deck(k,0,0,6.74,4.53,.08,-.24,'concrete');
     deck(k,0,0,6.64,4.43,.30,.082,'insulation');
@@ -224,14 +223,12 @@ window.HouseInteriors = (() => {
         [offset-.60,.37,-1.53],[offset-.35,.37,-1.76],[offset-.18,.37,-1.51],[offset-.18,.37,1.34],
         [offset+.06,.37,1.62],[offset+.23,.37,1.34],[offset+.23,.37,-1.55],[offset+.46,.37,-1.75],
         [offset+.63,.37,-1.52],[offset+.63,.37,1.33],[offset+.86,.37,1.61],[offset+1.02,.37,1.34],[offset+1.02,.37,-2.02]];
-      k.pipe(points,.035,offset<0?'#ab583d':'#3e7d8c',1,Boolean(state.reveal));
+      k.pipe(points,.035,offset<0?'#ab583d':'#3e7d8c');
     }
     deck(k,0,-2.23,1.58,.22,1.25,.25,'plaster');
     for(const y of [.83,.99])line(k,[-.59,y,-2.085],[.60,y,-2.085],.072,y>.9?'#ad543e':teal);
     for(const x of [-.46,-.19,.19,.46])line(k,[x,.81,-2.06],[x,.34,-1.95],.047,'metal');
-    if(step>=1)deck(k,0,-.42,6.60,3.50,.53,.307,'concrete');
-    if(step===2)deck(k,-.07,-.44,6.46,3.40,.585,.533,'wood');
-    k.label(step===0?'Okruhy před zkouškou':'Řez potěrem',[.60,step===0?.39:.53,1.36],orange,'Potrubí leží nad tepelnou izolací a po zalití je uvnitř potěru.');
+    k.label('Okruhy před zkouškou',[.60,.39,1.36],orange,'Potrubí leží nad tepelnou izolací, která je v řezu dobře vidět.');
     k.label('Rozdělovač',[.36,.98,-2.11],teal,'Přívod a zpátečka propojují podlahové okruhy s topnou soustavou.');
     return scene(k,[0,.45,0],8.3);
   }
@@ -258,18 +255,8 @@ window.HouseInteriors = (() => {
       line(k,[-2.75,.28,-2.19],[-.08,.28,-2.19],.047,'#a8c6c5');
       k.cylinder([-1.90,1.14,-2.17],.098,.037,'#a8c6c5').rotation.x=Math.PI/2;
     }
-    if(layer===2){
-      for(let x=0;x<5;x++)for(let y=0;y<4;y++){
-        deck(k,-2.52+x*.51,-2.189,.504,.023,.70+y*.49,.22+y*.49,'tile');
-      }
-      for(let x=0;x<5;x++)for(let z=0;z<4;z++){
-        const omit=x>=1&&x<=3&&z===1;
-        if(!omit)deck(k,-2.50+x*.53,-2.05+z*.55,.523,.544,.266,.248,'tile');
-      }
-      k.box([-.075,1.13,-1.13],[.024,1.76,1.95],'glass');
-    }
     k.label('Sprchový žlab',[-1.38,.321,-1.78],teal,'Pod dlažbou musí hydroizolace navázat na určenou část odtoku. Povrch vede vodu k žlabu.');
-    k.label(layer===0?'Podklad u stěny':layer===1?'Těsnicí páska':'Obklad zakryl izolaci',[-2.64,.30,-2.13],orange,
+    k.label(layer===0?'Podklad u stěny':'Těsnicí páska',[-2.64,.30,-2.13],orange,
       layer===0?'Nejprve se ověřuje stav podkladu a detail spádu.':'Páska v koutě tvoří pružné napojení podlahové a svislé izolační vrstvy.');
     return scene(k,[0,.93,0],8.4);
   }
