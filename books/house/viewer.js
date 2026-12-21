@@ -178,6 +178,7 @@ window.HouseView = (() => {
       const earlier=view;
       view=model.view;
       renderer.setClearColor(view.background ?? '#e8e4da');
+      renderer.toneMappingExposure=view.exposure??1.28;
       floor.material.color.set(view.floor ?? '#dedbd2');
       disposeContent(state);
       state=model.k.group;

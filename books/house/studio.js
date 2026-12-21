@@ -5,6 +5,7 @@ window.HouseVisuals = (() => {
   const blue = '#1872aa', teal = '#007b6e', red = '#b3333d', paper = '#f6f7ee';
   const ns = '#knihy/dum-v-rezu/';
   const S = window.HouseScenes;
+  const I = window.HouseInteriors;
   const fmt = (n,decimals = 1) => n.toLocaleString('cs-CZ',{maximumFractionDigits:decimals});
   const rect = (x,y,w,h,fill,attr='') => '<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" fill="'+fill+'" '+attr+'/>';
   const path = (d,attr) => '<path d="'+d+'" '+attr+'/>';
@@ -35,6 +36,8 @@ window.HouseVisuals = (() => {
   }
   const specs = {};
   const pick = (label,values) => ({label,values,type:'pick',initial:0});
+  const select = (label,values) => ({label,values,type:'select',initial:0});
+  const sequence = (label,values) => ({...select(label,values),type:'sequence'});
   const range = (label,min,max,step,initial,unit) => ({label,min,max,step,initial,unit,type:'range'});
   const toggle = (label,initial = 0) => ({label,initial,type:'toggle'});
   function selectValue(control,value) {
@@ -46,6 +49,13 @@ window.HouseVisuals = (() => {
       const current=values[name];
       if(c.type==='pick') return '<fieldset class="house-choices" data-house-group="'+name+'"'+(c.visible&&!c.visible(values)?' hidden':'')+'><legend>'+c.label+'</legend><div>'+
         c.values.map((label,i)=>'<button type="button" class="button" data-house-pick="'+name+'" data-option="'+i+'" aria-pressed="'+(i===current)+'">'+label+'</button>').join('')+'</div></fieldset>';
+      if(c.type==='select'||c.type==='sequence'){
+        const phases=c.type==='sequence';
+        return '<label class="house-select'+(phases?' house-sequence':'')+'"><span>'+c.label+'</span><select data-house-input="'+name+'">'+
+          c.values.map((label,i)=>'<option value="'+i+'"'+(i===current?' selected':'')+'>'+(phases?(i+1)+' / '+c.values.length+' · ':'')+label+'</option>').join('')+'</select></label>'+
+          (phases?'<label class="house-phase-track"><span class="sr-only">Posun mezi etapami stavby</span><input type="range" min="0" max="'+(c.values.length-1)+
+            '" step="1" value="'+current+'" data-house-scrub="'+name+'" aria-valuetext="'+c.values[current]+'"></label>':'');
+      }
       if(c.type==='toggle') return '<label class="house-toggle" data-house-group="'+name+'"'+(c.visible&&!c.visible(values)?' hidden':'')+'><input data-house-input="'+name+'" type="checkbox"'+(current?' checked':'')+'><span>'+c.label+'</span></label>';
       return '<label class="house-range"><span>'+c.label+' <output data-house-value="'+name+'">'+selectValue(c,current)+'</output></span>' +
         '<input type="range" min="'+c.min+'" max="'+c.max+'" step="'+c.step+'" value="'+current+'" data-house-input="'+name+'"></label>';
@@ -56,8 +66,8 @@ window.HouseVisuals = (() => {
   }
   function register(id,title,intro,controls,render,config={}) {
     specs[id]={controls,render};
-    return () => {
-      const values=Object.fromEntries(Object.entries(controls).map(([key,control])=>[key,control.initial]));
+    return (lesson) => {
+      const values=Object.fromEntries(Object.entries(controls).map(([key,control])=>[key,lesson?.visualState?.[key]??control.initial]));
       const result=render(values);
       return '<section class="atlas-lab house-lab'+(config.className?' '+config.className:'')+'" data-house-model="'+id+'">' +
         '<header><h2>'+title+'</h2><p>'+intro+'</p></header>'+controlsMarkup(controls,values)+
@@ -365,32 +375,82 @@ window.HouseVisuals = (() => {
             (electric?line('M127 236H557V109',violet,4,'7 5')+text(416,226,'Elektro'):'')+
             (conflict?circle(318,174,31,'#df777044','stroke="'+red+'" stroke-width="3"')+hint(350,134,'!',red):''),326)};
       }),
-    build:register('build','Deset etap modelové stavby','Použij časovou osu. Uvidíš, co už máme hotové a co je v dané etapě potřeba rozhodnout nebo zkontrolovat.',
-      {step:range('Etapa',1,window.HOUSE_BOOK.stages.length,1,1,'z 10')},
+    build:register('build','Jak dům roste','Vyber etapu nebo posouvej jezdec. V řezu sleduj, co přibylo. Čísla tě dovedou ke konkrétním materiálům a spojům.',
+      {step:sequence('Etapa stavby',window.HOUSE_BOOK.stages.map(stage=>stage.name)),
+        cut:{...toggle('Odkrýt řez domu',1),visible:({step})=>step>=1},
+        reveal:{...toggle('Prosvítit skryté rozvody'),visible:({step})=>step>=4}},
       ({step})=>{
-        const stage=window.HOUSE_BOOK.stages[step-1];
-        const gate = '<dl class="house-gates"><div><dt>Před zahájením</dt><dd>'+stage.needs+'</dd></div>'+
-          '<div><dt>Co se dělá</dt><dd>'+stage.work+'</dd></div><div><dt>Před pokračováním</dt><dd>'+stage.gate+
-          '</dd></div></dl><a class="house-text-link" href="'+ns+stage.lesson+'">Otevřít navazující lekci</a>';
-        const details = [
-          line('M80 270L108 212H597L650 270',cobalt,2,'8 5')+text(246,199,'Staveniště a přístup'),
-          path('M159 270V163L360 54L562 163V270Z','fill="#dbe7f8" fill-opacity=".72"')+
-            line('M159 270V163L360 54L562 163V270Z',cobalt,2.4,'9 6')+text(241,201,'Poloha a tvar domu'),
-          line('M149 260H571M160 256V272M360 256V272M561 256V272',cobalt,2.4,'8 5')+
-            text(260,240,'Vytyčení a příprava'),
-          [175,352,551].map(x=>hint(x,302,'✓')).join(''),
-          line('M73 312H287V249H326',violet,5)+hint(287,272,'P',violet),
-          [176,356,550].map(x=>arrow(x,182,x,244,cobalt,'6 5')).join(''),
-          arrow(460,91,583,154,blue)+line('M585 156H604V263',blue,3),
-          line('M297 148V252H509M322 228H184',violet,4)+line('M271 151V233H472',teal,3,'7 5'),
-          text(187,307,'Dokončené povrchy a technika'),
-          [171,357,549].map(x=>hint(x,246,'✓',teal)).join(''),
-        ][step-1];
-        return {...info(stage.name,'',gate),
-          graphic:frame('Modelová stavba, etapa '+step+': '+stage.name+'.',
-            houseOutline(stage.shape,true)+details+text(40,40,stage.name,'class="house-label"')+
-            rect(43,337,634,6,'#d4d8dc')+rect(43,337,634*step/10,6,cobalt))};
-      }),
+        const stage=window.HOUSE_BOOK.stages[step];
+        const gate='<div class="house-stage-check"><strong>Co ověřit v této etapě</strong><p>'+stage.gate+
+          '</p></div><a class="house-text-link" href="'+ns+stage.lesson+'">Přejít k této etapě v knize</a>';
+        const early=[
+          line('M80 270L108 212H597L650 270',cobalt,2,'8 5')+text(246,199,'Staveniště a obrys domu'),
+          [175,352,551].map(x=>path('M'+(x-12)+' 277v44h24v-44','fill="#f6f7ee" stroke="#70593d" stroke-width="2"')).join('')+text(262,242,'Rýhy pod nosnými prvky'),
+          text(258,236,'Pásy pod nosnými stěnami'),
+          line('M73 312H287V249H326',clay,5)+hint(287,272,'P',clay)+text(264,224,'Vývody a chráničky'),
+          line('M150 258H571',cobalt,4,'6 4')+text(251,228,'Výztuž před betonáží'),
+          text(281,239,'Deska na terénu'),
+          line('M149 260H571',violet,5)+text(225,229,'Souvislá izolační rovina'),
+          text(254,223,'První řady zdiva'),
+        ][step] || '';
+        return {...info(stage.name,stage.work,gate),
+          graphic:frame('Modelová stavba, etapa '+(step+1)+'. '+stage.name+'.',
+            houseOutline(stage.shape)+early+text(40,40,stage.name,'class="house-label"')+
+            rect(43,337,634,6,'#d4d8dc')+rect(43,337,634*(step+1)/window.HOUSE_BOOK.stages.length,6,cobalt))};
+      },{className:'house-construction'}),
+    room:register('room','Porovnej uspořádání stejné místnosti','Přepni mezi dvěma návrhy. Zvýrazni obvyklý průchod a zkus si pohled shora i zepředu.',
+      {room:select('Místnost',I.rooms),layout:pick('Uspořádání',I.layouts),light:pick('Světlo',['Denní','Večerní']),paths:toggle('Vyznačit průchod',1)},
+      ({room,layout,light,paths})=>{
+        const [title,body]=I.tips[room][layout];
+        const scale=53;
+        const toX=x=>360+x*scale,toY=z=>174+z*scale;
+        const boxes=[
+          [[-1.18,layout?-.86:1.04,2.48,.88,'#789580'],[-.25,layout?-.04:-.08,1.12,.62,'#bc9466'],[2.52,-2.06,1.46,.60,'#b88e64']],
+          [[.03,-2.13,5.31,.72,'#b89166'],[.83,layout?-.25:1.15,1.72,.83,'#b88e64'],[.10,-1.42,.62,layout?.08:1.03,'#889994']],
+          [[layout?1.01:2.40,-.62,1.72,2.03,'#c7ab8f'],[-1.82,-1.69,1.41,.68,'#b88e64'],[2.95,1.26,.95,1.12,'#ba986f']],
+        ][room];
+        const route=I.paths[room][layout];
+        const map=rect(167,41,386,265,light?'#e7d8bd':'#f3e8cc','stroke="#645e4e" stroke-width="3"')+
+          line(room===1?'M287 41H408':'M211 41H343','#537d8e',7)+
+          boxes.map(([x,z,w,d,color])=>rect(toX(x-w/2),toY(z-d/2),w*scale,d*scale,color,'stroke="#655b4b" stroke-width="1.6" rx="3"')).join('')+
+          (paths?line('M'+route.map(([x,z])=>toX(x)+' '+toY(z)).join('L'),layout?teal:clay,4,'7 5'):'')+
+          text(20,25,I.rooms[room],'class="house-label"');
+        return {...info(title,body,light?'<p>Večer zkoušej světlo přímo z místa, kde čteš, pracuješ nebo vaříš.</p>':''),
+          graphic:frame('Půdorys. '+I.rooms[room]+'. '+title+'.',map,326)};
+      },{className:'house-interior'}),
+    floorheat:register('floorheat','Topné trubky pod potěrem','Postupně přidej potěr a nášlapnou vrstvu. Prosvícením si zobraz okruhy podle skutečné trasy ve výukovém modelu.',
+      {layer:pick('Skladba podlahy',['Trubky','S potěrem','S krytinou']),reveal:toggle('Prosvítit trubky')},
+      ({layer})=>({...info(['Okruhy jsou přístupné','Potěr obklopil potrubí','Krytina uzavírá skladbu'][layer],
+        ['Před zalitím vidíš potrubí a připojení rozdělovače. Teď se provádí předepsaná zkouška.',
+         'Okrajový pás odděluje potěr od stěn. Potrubí zůstává uzavřené uvnitř potěru.',
+         'Před pokládkou se ověřuje stav potěru a vhodnost krytiny pro podlahové vytápění.'][layer]),
+        graphic:frame('Řez podlahou s topnou trubkou.',rect(105,241,506,46,'#9b9f9e')+rect(105,199,506,42,'#e1ba76')+
+          (layer?rect(105,143,506,56,'#acb0ac'):'')+(layer===2?rect(105,125,506,18,'#b38a64'):'')+
+          [160,247,334,421,508].map(x=>circle(x,184,9,'#b9583e')).join('')+
+          text(112,223,'Tepelná izolace')+text(424,274,'Podklad')+(layer?text(110,161,'Potěr'):'')+
+          text(114,84,'Topná trubka uvnitř skladby','class="house-label"'))})),
+    bathroom:register('bathroom','Sprcha pod obkladem','Vyber vrstvu. Sleduj kout u stěny a spoj kolem odtoku.',
+      {layer:pick('Odkrytá vrstva',['Podklad a odtok','Hydroizolace','Dlažba a obklad'])},
+      ({layer})=>({...info(['Sprchová podlaha spáduje k odtoku','Souvislá izolace prochází přes kout','Dokončený povrch izolaci zakryl'][layer],
+        ['Začni kontrolou soudržnosti podkladu a výšky žlabu.',
+         'Páska v koutě a systémový detail u žlabu uzavírají izolační rovinu.',
+         'Dlažba vodu směruje k odtoku. Vodotěsné napojení je pod povrchem.'][layer]),
+        graphic:frame('Schéma podlahy, koutu a odtoku.',
+          rect(122,76,45,204,'#bdaba0')+path('M166 216L476 247H600V280H166Z','fill="#c2afa3"')+
+          (layer?line('M170 100V211L474 242H539',teal,7):'')+
+          (layer===2?line('M179 105V207L467 235',cobalt,5):'')+rect(473,235,65,21,'#606b68')+
+          text(203,109,layer?'Těsnění v koutě':'Připravený podklad')+text(522,199,'Žlab')+
+          arrow(517,207,505,232,cobalt))})),
+    workshop:register('workshop','Dřevěná dílna ve třech krocích','Otoč si malou nevytápěnou stavbu a prohlédni si, kde se základ potkává s dřevěným rámem.',
+      {layer:pick('Vrstva stavby',['Patky a rošt','Otevřený rám','Podlaha a plášť'])},
+      ({layer})=>({...info(['Začni návrhem založení a kotvení','Otevřený rám zpřístupňuje spoje','Plášť chrání konstrukci před vodou'][layer],
+        ['Betonové patky nesou rošt. Ocelová spojka drží dřevo nad mokrým místem.',
+         'Šikmý prvek v modelu ztužuje rám. U jiného řešení mohou funkci převzít navržené konstrukční desky.',
+         'Střešní plášť odvádí déšť, obklad musí umožnit odvodnění a vysychání podle zvoleného detailu.'][layer]),
+        graphic:frame('Schematický řez nevytápěnou dřevěnou dílnou.',
+          rect(90,265,540,54,'#ccb392')+[177,353,532].map(x=>rect(x-18,258,36,39,'#9b9f9e')).join('')+rect(153,244,400,16,'#977059')+
+          (layer?line('M179 243V112L532 85V245M180 243L532 90M352 101V245','#a88057',8):'')+
+          (layer===2?line('M145 104L560 71','#516168',13):'')+text(112,53,['Patky a rošt','Ztužený rám','Vrstva střechy a obkladu'][layer],'class="house-label"'))})),
     schedule:register('schedule','Najdi větev, která rozhoduje o termínu','Hrubá stavba a dodání oken začínají souběžně. Montáž může začít až po dokončení obou. Časy jsou smyšlené.',
       {shell:range('Hrubá stavba',10,40,1,24,'dnů'),windows:range('Dodání oken',8,50,1,19,'dnů'),service:range('Rozvody po montáži',5,24,1,12,'dnů')},
       ({shell,windows,service})=>{
@@ -431,6 +491,12 @@ window.HouseVisuals = (() => {
     for(const [name,control] of Object.entries(spec.controls)){
       if(control.visible)pane.querySelector('[data-house-group="'+name+'"]').hidden=!control.visible(values);
     }
+    const scrub=pane.querySelector('[data-house-scrub]');
+    if(scrub){
+      const name=scrub.dataset.houseScrub;
+      scrub.value=values[name];
+      scrub.setAttribute('aria-valuetext',spec.controls[name].values[values[name]]);
+    }
     const result=spec.render(values);
     pane.querySelector('[data-house-board]').innerHTML=result.graphic;
     pane.querySelector('[data-house-result]').innerHTML=feedback(result);
@@ -446,7 +512,13 @@ window.HouseVisuals = (() => {
     update(pane);
   });
   document.addEventListener('input',event=>{
-    if(event.target.matches('[data-house-input]')) update(event.target.closest('[data-house-model]'));
+    const control=event.target;
+    if(!control.matches('[data-house-input],[data-house-scrub]'))return;
+    const pane=control.closest('[data-house-model]');
+    if(control.dataset.houseScrub){
+      pane.querySelector('[data-house-input="'+control.dataset.houseScrub+'"]').value=control.value;
+    }
+    update(pane);
   });
-  return {render: id => visuals[id](),read};
+  return {render:(id,lesson)=>visuals[id](lesson),read};
 })();

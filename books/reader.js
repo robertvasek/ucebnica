@@ -230,7 +230,7 @@ window.BookShelf = (() => {
     }
     function reader(lesson) {
       const index = book.lessons.indexOf(lesson);
-      const lab = lesson.interactive && visuals.render(lesson.interactive);
+      const lab = lesson.interactive && visuals.render(lesson.interactive,lesson);
       const visual = lab || (lesson.diagram ?
         picture(lesson.diagram, lesson.diagramAlt, lesson.caption,'atlas-technical') :
         (lesson.photo ? picture(lesson.photo,lesson.photoAlt,lesson.caption) : ''));
@@ -242,7 +242,7 @@ window.BookShelf = (() => {
         '<h1>' + escapeHtml(lesson.title) + '</h1><p class="atlas-intro">' + escapeHtml(lesson.intro) + '</p></header>' +
         definitions(lesson) + visual + '<div class="atlas-prose">' +
         lesson.body.map(text => '<p>' + escapeHtml(text) + '</p>').join('') + '</div>' +
-        photoAfter + example(lesson) + (lesson.download ? '<p class="atlas-actions"><a class="button" href="books/' + escapeHtml(lesson.download[0]) + '" download>' + icon('file') + ' ' + escapeHtml(lesson.download[1]) + '</a></p>' : '') +
+        photoAfter + example(lesson) + (theme === 'house' ? window.HouseGuide.inspect(lesson) : '') + (lesson.download ? '<p class="atlas-actions"><a class="button" href="books/' + escapeHtml(lesson.download[0]) + '" download>' + icon('file') + ' ' + escapeHtml(lesson.download[1]) + '</a></p>' : '') +
         (lesson.showPractice ? practiceLinks() : '') +
         (lesson.question ? '<details class="atlas-question"><summary><span>Vyzkoušej si</span><strong>' +
           escapeHtml(lesson.question) + '</strong></summary><p>' + escapeHtml(lesson.answer) + '</p></details>' : '') +
