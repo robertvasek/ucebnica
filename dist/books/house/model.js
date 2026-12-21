@@ -295,5 +295,5 @@ window.HouseModel = (() => {
     if(level>=4&&upper) roof(k,covered);
     if(items && level>=5) furniture(k,upper);
   }
-  return {kit,house,ground,foundations,windowAt,palette};
+  return {kit,house,ground,foundations,windowAt,furniture,palette};
 })();

@@ -347,6 +347,8 @@ window.HouseScenes = (() => {
   const systems=[loadHouse,heatHouse,rainHouse,ventilation,install];
   const usesGraph=new Set(['heat','dew','recovery','pump','schedule']);
   function build(id,state) {
+    if(id==='build')return window.HouseConstruction.build(state);
+    if(['room','floorheat','bathroom','workshop'].includes(id))return window.HouseInteriors[id](state);
     const k=M.kit();
     let view=wide;
     if(id==='explorer'||id==='systems'){
@@ -436,23 +438,9 @@ window.HouseScenes = (() => {
       }
       if(state.reroute&&state.duct)k.label('Trasa pod nosníkem',[-.57,2.15,.22],C.fresh);
       view={...inside,target:[0,1.55,0]};
-    } else if(id==='build'||id==='schedule'){
-      const step=id==='schedule'?6:Number(state.step);
-      const stage=window.HOUSE_BOOK.stages[step-1];
-      if(step===8)install(k,0,{tags:false});
-      else M.house(k,{level:stage.shape,covered:step>=7,items:step>=9});
-      if(step<4){
-        for(const [x,z] of [[-4.42,-2.57],[-4.42,2.57],[4.42,2.57],[4.42,-2.57]]){
-          k.box([x,-.14,z],[.087,.74,.087],'wood');
-        }
-        k.pipe([[-4.42,.21,-2.57],[-4.42,.21,2.57],[4.42,.21,2.57]],.027,C.amber);
-      }
-      if(step===4)k.label('Připravené založení',[4.37,-.20,1.99],C.structure);
-      if(step===5)k.label('Deska a prostupy',[1.55,.18,.89],C.structure);
-      if(step===6)k.label('Stěny a strop',[2.37,2.88,2.03],C.structure);
-      if(step===7)k.label('Střešní plášť',[1.74,5.21,-.67],C.structure);
-      if(step===8)k.label('Rozvody před zakrytím',[2.55,.33,-1.22],C.cold);
-      view=step<4?{...wide,target:[0,.30,0],eye:[10.5,9,13]}:wide;
+    } else if(id==='schedule'){
+      M.house(k,{level:3,covered:false,items:false});
+      k.label('Stěny a strop',[2.37,2.88,2.03],C.structure);
     }
     return {k,view};
   }
