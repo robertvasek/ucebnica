@@ -36,8 +36,7 @@ window.HouseVisuals = (() => {
   }
   const specs = {};
   const pick = (label,values) => ({label,values,type:'pick',initial:0});
-  const select = (label,values) => ({label,values,type:'select',initial:0});
-  const sequence = (label,values) => ({...select(label,values),type:'sequence'});
+  const fixed = (initial=0) => ({initial,type:'fixed'});
   const range = (label,min,max,step,initial,unit) => ({label,min,max,step,initial,unit,type:'range'});
   const toggle = (label,initial = 0) => ({label,initial,type:'toggle'});
   function selectValue(control,value) {
@@ -49,13 +48,7 @@ window.HouseVisuals = (() => {
       const current=values[name];
       if(c.type==='pick') return '<fieldset class="house-choices" data-house-group="'+name+'"'+(c.visible&&!c.visible(values)?' hidden':'')+'><legend>'+c.label+'</legend><div>'+
         c.values.map((label,i)=>'<button type="button" class="button" data-house-pick="'+name+'" data-option="'+i+'" aria-pressed="'+(i===current)+'">'+label+'</button>').join('')+'</div></fieldset>';
-      if(c.type==='select'||c.type==='sequence'){
-        const phases=c.type==='sequence';
-        return '<label class="house-select'+(phases?' house-sequence':'')+'"><span>'+c.label+'</span><select data-house-input="'+name+'">'+
-          c.values.map((label,i)=>'<option value="'+i+'"'+(i===current?' selected':'')+'>'+(phases?(i+1)+' / '+c.values.length+' · ':'')+label+'</option>').join('')+'</select></label>'+
-          (phases?'<label class="house-phase-track"><span class="sr-only">Posun mezi etapami stavby</span><input type="range" min="0" max="'+(c.values.length-1)+
-            '" step="1" value="'+current+'" data-house-scrub="'+name+'" aria-valuetext="'+c.values[current]+'"></label>':'');
-      }
+      if(c.type==='fixed')return '<input type="hidden" data-house-input="'+name+'" value="'+current+'">';
       if(c.type==='toggle') return '<label class="house-toggle" data-house-group="'+name+'"'+(c.visible&&!c.visible(values)?' hidden':'')+'><input data-house-input="'+name+'" type="checkbox"'+(current?' checked':'')+'><span>'+c.label+'</span></label>';
       return '<label class="house-range"><span>'+c.label+' <output data-house-value="'+name+'">'+selectValue(c,current)+'</output></span>' +
         '<input type="range" min="'+c.min+'" max="'+c.max+'" step="'+c.step+'" value="'+current+'" data-house-input="'+name+'"></label>';
@@ -71,7 +64,7 @@ window.HouseVisuals = (() => {
       const result=render(values);
       return '<section class="atlas-lab house-lab'+(config.className?' '+config.className:'')+'" data-house-model="'+id+'">' +
         '<header><h2>'+title+'</h2><p>'+intro+'</p></header>'+controlsMarkup(controls,values)+
-        (window.HouseView?.markup()||'')+'<div class="house-board" data-house-board>'+result.graphic+'</div>'+
+        (config.viewer===false?'':window.HouseView.markup())+'<div class="house-board" data-house-board>'+result.graphic+'</div>'+
         '<div class="house-result" data-house-result aria-live="polite">'+feedback(result)+'</div></section>';
     };
   }
@@ -101,6 +94,40 @@ window.HouseVisuals = (() => {
       rect(316,202,18,25,'#cee4df',border(teal));
     const s = [earth,footing,slab,rooms+structure,underRoof,enclosure,insides];
     return s.filter((_,n)=>shown(level,n)).map((item,n)=>n===level&&animated?'<g class="house-new-layer">'+item+'</g>':item).join('');
+  }
+
+  function constructionSection(step) {
+    const soil=path('M0 281L142 273H576L720 286V360H0Z','fill="#d7c0a3"')+
+      path('M0 281L142 273H576L720 286V360H0Z','fill="url(#house-earth)"');
+    const axes=[166,357,551];
+    const trenches=axes.map(x=>{
+      if(step===1)return path('M'+(x-22)+' 274v55h44v-55','fill="#f6f7ee" stroke="#8c7155" stroke-width="2"');
+      return rect(x-22,310,44,20,'#a5a9a8',border(cobalt))+rect(x-9,270,18,40,'#bfc4bf',border(cobalt));
+    }).join('');
+    const stakes=[144,573].map(x=>line('M'+x+' 280v-34','#946d49',5)).join('')+line('M145 249H572',clay,2,'8 5');
+    const pipes=line('M123 308L330 294V248',clay,5)+line('M353 303H590',violet,3);
+    const rebar=line('M145 261H572',cobalt,3,'7 3')+[189,270,409,493].map(x=>path('M'+(x-4)+' 274l4-13 4 13','fill="#637083"')).join('');
+    const slab=rect(143,259,431,15,'#a5abb0',border(cobalt))+rect(143,259,431,15,'url(#house-hatch)');
+    const seal=line('M144 256H573',violet,4)+circle(330,255,5,violet);
+    const rows=[166,357,551].map(x=>rect(x-11,225,22,30,'#bd856e',border(clay))+line('M'+(x-11)+' 236h22m-22 10h22',clay,1)).join('');
+    const walls=path('M153 258v-99h27v99m165 0v-99h27v99m165 0v-99h27v99','fill="#bc866e" stroke="'+clay+'" stroke-width="2"')+
+      rect(155,146,416,17,'#a9aead',border(cobalt));
+    const roof=line('M132 154L360 54L590 154','#995c48',10)+line('M152 158L360 62L570 158','#b99570',4)+
+      line('M194 140L360 64L523 140M278 105H442','#aa825d',2);
+    const windows=rect(153,195,27,34,'#a8c9d9',border(cobalt))+rect(537,194,27,32,'#a8c9d9',border(cobalt));
+    const facade=line('M145 157V252M573 157V252','#c7a361',9);
+    const rough=line('M246 175H511V199',teal,4,'6 4')+line('M490 252V207H420',violet,3,'6 4');
+    const closed=line('M304 166V253M433 166V253','#c7b9a3',6);
+    const warmed=rect(181,242,355,11,'#e1ba76')+[196,253,314,381,445,507].map(x=>circle(x,240,4,clay)).join('');
+    const screed=rect(180,234,356,11,'#adb3b1');
+    const bath=line('M434 207V232H526',teal,4);
+    const finish=line('M180 231H537','#97764e',4)+line('M303 176h11v55m120-55h11v55',clay,3);
+    const terrain=line('M38 270H143M572 270H680','#939485',6);
+    return soil + (step===0?stakes:trenches) + (step===3||step===4?pipes:'') + (step===4?rebar:'') +
+      (step>=5?slab:'') + (step>=6?seal:'') + (step===7?rows:'') + (step>=8?walls:'') +
+      (step>=9?roof:'') + (step>=10?windows:'') + (step>=11?facade:'') +
+      (step===12?rough:'') + (step>=13?closed:'') + (step>=14?warmed:'') +
+      (step>=15?screed:'') + (step===16?bath:'') + (step>=17?finish:'')+(step>=18?terrain:'');
   }
 
   const systems = [
@@ -170,7 +197,7 @@ window.HouseVisuals = (() => {
             text(397,54,'Svislý řez A–A','class="house-label"')+plan+
             '<g transform="translate(334 119) scale(.53)">'+houseOutline()+
             (show?line('M320 260V112',violet,8,'8 5'):'')+'</g>')};
-      }),
+      },{viewer:false}),
     structure:register('structure','Sleduj přenos zatížení až do podloží','V modelu se střídají tři místa. Skutečné dimenze, síly a kotvení řeší statický návrh.',
       {load:pick('Co zrovna sleduješ?',['Střecha','Strop','Základy'])},
       ({load})=>{
@@ -375,31 +402,18 @@ window.HouseVisuals = (() => {
             (electric?line('M127 236H557V109',violet,4,'7 5')+text(416,226,'Elektro'):'')+
             (conflict?circle(318,174,31,'#df777044','stroke="'+red+'" stroke-width="3"')+hint(350,134,'!',red):''),326)};
       }),
-    build:register('build','Jak dům roste','Vyber etapu nebo posouvej jezdec. V řezu sleduj, co přibylo. Čísla tě dovedou ke konkrétním materiálům a spojům.',
-      {step:sequence('Etapa stavby',window.HOUSE_BOOK.stages.map(stage=>stage.name)),
+    build:register('build','Dům v tomto kroku','Otoč si model a vyber očíslovaný detail. Řez můžeš prohlédnout i z boku nebo shora.',
+      {step:fixed(),
         cut:{...toggle('Odkrýt řez domu',1),visible:({step})=>step>=1},
-        reveal:{...toggle('Prosvítit skryté rozvody'),visible:({step})=>step>=4}},
+        reveal:{...toggle('Prosvítit skryté rozvody'),visible:({step})=>step>=5}},
       ({step})=>{
         const stage=window.HOUSE_BOOK.stages[step];
-        const gate='<div class="house-stage-check"><strong>Co ověřit v této etapě</strong><p>'+stage.gate+
-          '</p></div><a class="house-text-link" href="'+ns+stage.lesson+'">Přejít k této etapě v knize</a>';
-        const early=[
-          line('M80 270L108 212H597L650 270',cobalt,2,'8 5')+text(246,199,'Staveniště a obrys domu'),
-          [175,352,551].map(x=>path('M'+(x-12)+' 277v44h24v-44','fill="#f6f7ee" stroke="#70593d" stroke-width="2"')).join('')+text(262,242,'Rýhy pod nosnými prvky'),
-          text(258,236,'Pásy pod nosnými stěnami'),
-          line('M73 312H287V249H326',clay,5)+hint(287,272,'P',clay)+text(264,224,'Vývody a chráničky'),
-          line('M150 258H571',cobalt,4,'6 4')+text(251,228,'Výztuž před betonáží'),
-          text(281,239,'Deska na terénu'),
-          line('M149 260H571',violet,5)+text(225,229,'Souvislá izolační rovina'),
-          text(254,223,'První řady zdiva'),
-        ][step] || '';
+        const gate='<div class="house-stage-check"><strong>Co ověřit v tomto kroku</strong><p>'+stage.gate+'</p></div>';
         return {...info(stage.name,stage.work,gate),
-          graphic:frame('Modelová stavba, etapa '+(step+1)+'. '+stage.name+'.',
-            houseOutline(stage.shape)+early+text(40,40,stage.name,'class="house-label"')+
-            rect(43,337,634,6,'#d4d8dc')+rect(43,337,634*(step+1)/window.HOUSE_BOOK.stages.length,6,cobalt))};
+          graphic:frame('Řez domem v této etapě. '+stage.name+'.',constructionSection(step)+text(34,37,stage.name,'class="house-label"'))};
       },{className:'house-construction'}),
     room:register('room','Porovnej uspořádání stejné místnosti','Přepni mezi dvěma návrhy. Zvýrazni obvyklý průchod a zkus si pohled shora i zepředu.',
-      {room:select('Místnost',I.rooms),layout:pick('Uspořádání',I.layouts),light:pick('Světlo',['Denní','Večerní']),paths:toggle('Vyznačit průchod',1)},
+      {room:fixed(),layout:pick('Uspořádání',I.layouts),light:pick('Světlo',['Denní','Večerní']),paths:toggle('Vyznačit průchod',1)},
       ({room,layout,light,paths})=>{
         const [title,body]=I.tips[room][layout];
         const scale=53;
@@ -418,27 +432,21 @@ window.HouseVisuals = (() => {
         return {...info(title,body,light?'<p>Večer zkoušej světlo přímo z místa, kde čteš, pracuješ nebo vaříš.</p>':''),
           graphic:frame('Půdorys. '+I.rooms[room]+'. '+title+'.',map,326)};
       },{className:'house-interior'}),
-    floorheat:register('floorheat','Topné trubky pod potěrem','Postupně přidej potěr a nášlapnou vrstvu. Prosvícením si zobraz okruhy podle skutečné trasy ve výukovém modelu.',
-      {layer:pick('Skladba podlahy',['Trubky','S potěrem','S krytinou']),reveal:toggle('Prosvítit trubky')},
-      ({layer})=>({...info(['Okruhy jsou přístupné','Potěr obklopil potrubí','Krytina uzavírá skladbu'][layer],
-        ['Před zalitím vidíš potrubí a připojení rozdělovače. Teď se provádí předepsaná zkouška.',
-         'Okrajový pás odděluje potěr od stěn. Potrubí zůstává uzavřené uvnitř potěru.',
-         'Před pokládkou se ověřuje stav potěru a vhodnost krytiny pro podlahové vytápění.'][layer]),
-        graphic:frame('Řez podlahou s topnou trubkou.',rect(105,241,506,46,'#9b9f9e')+rect(105,199,506,42,'#e1ba76')+
-          (layer?rect(105,143,506,56,'#acb0ac'):'')+(layer===2?rect(105,125,506,18,'#b38a64'):'')+
+    floorheat:register('floorheat','Topné trubky před zalitím','Prohlédni si okruhy nad izolací a jejich připojení k rozdělovači.',
+      {},()=>({...info('Okruhy jsou přístupné','Před zalitím vidíš potrubí a připojení rozdělovače. Teď se provádí předepsaná zkouška.'),
+        graphic:frame('Řez podlahou s topnou trubkou před zalitím.',rect(105,241,506,46,'#9b9f9e')+rect(105,199,506,42,'#e1ba76')+
           [160,247,334,421,508].map(x=>circle(x,184,9,'#b9583e')).join('')+
-          text(112,223,'Tepelná izolace')+text(424,274,'Podklad')+(layer?text(110,161,'Potěr'):'')+
-          text(114,84,'Topná trubka uvnitř skladby','class="house-label"'))})),
+          text(112,223,'Tepelná izolace')+text(424,274,'Podklad')+
+          text(114,84,'Topná trubka nad izolací','class="house-label"'))})),
     bathroom:register('bathroom','Sprcha pod obkladem','Vyber vrstvu. Sleduj kout u stěny a spoj kolem odtoku.',
-      {layer:pick('Odkrytá vrstva',['Podklad a odtok','Hydroizolace','Dlažba a obklad'])},
-      ({layer})=>({...info(['Sprchová podlaha spáduje k odtoku','Souvislá izolace prochází přes kout','Dokončený povrch izolaci zakryl'][layer],
+      {layer:pick('Odkrytá vrstva',['Podklad a odtok','Hydroizolace'])},
+      ({layer})=>({...info(['Sprchová podlaha spáduje k odtoku','Souvislá izolace prochází přes kout'][layer],
         ['Začni kontrolou soudržnosti podkladu a výšky žlabu.',
-         'Páska v koutě a systémový detail u žlabu uzavírají izolační rovinu.',
-         'Dlažba vodu směruje k odtoku. Vodotěsné napojení je pod povrchem.'][layer]),
+         'Páska v koutě a systémový detail u žlabu uzavírají izolační rovinu.'][layer]),
         graphic:frame('Schéma podlahy, koutu a odtoku.',
           rect(122,76,45,204,'#bdaba0')+path('M166 216L476 247H600V280H166Z','fill="#c2afa3"')+
           (layer?line('M170 100V211L474 242H539',teal,7):'')+
-          (layer===2?line('M179 105V207L467 235',cobalt,5):'')+rect(473,235,65,21,'#606b68')+
+          rect(473,235,65,21,'#606b68')+
           text(203,109,layer?'Těsnění v koutě':'Připravený podklad')+text(522,199,'Žlab')+
           arrow(517,207,505,232,cobalt))})),
     workshop:register('workshop','Dřevěná dílna ve třech krocích','Otoč si malou nevytápěnou stavbu a prohlédni si, kde se základ potkává s dřevěným rámem.',
@@ -470,7 +478,7 @@ window.HouseVisuals = (() => {
               return text(29,y+17,label)+rect(x(begin),y,5.25*duration,22,critical?clay:blue,'rx="3"')+
                 text(x(begin)+5.25*duration+6,y+17,String(begin+duration));
             }).join(''),329)};
-      }),
+      },{viewer:false}),
   };
   function read(pane) {
     const spec = specs[pane.dataset.houseModel];
@@ -491,12 +499,6 @@ window.HouseVisuals = (() => {
     for(const [name,control] of Object.entries(spec.controls)){
       if(control.visible)pane.querySelector('[data-house-group="'+name+'"]').hidden=!control.visible(values);
     }
-    const scrub=pane.querySelector('[data-house-scrub]');
-    if(scrub){
-      const name=scrub.dataset.houseScrub;
-      scrub.value=values[name];
-      scrub.setAttribute('aria-valuetext',spec.controls[name].values[values[name]]);
-    }
     const result=spec.render(values);
     pane.querySelector('[data-house-board]').innerHTML=result.graphic;
     pane.querySelector('[data-house-result]').innerHTML=feedback(result);
@@ -512,13 +514,7 @@ window.HouseVisuals = (() => {
     update(pane);
   });
   document.addEventListener('input',event=>{
-    const control=event.target;
-    if(!control.matches('[data-house-input],[data-house-scrub]'))return;
-    const pane=control.closest('[data-house-model]');
-    if(control.dataset.houseScrub){
-      pane.querySelector('[data-house-input="'+control.dataset.houseScrub+'"]').value=control.value;
-    }
-    update(pane);
+    if(event.target.matches('[data-house-input]')) update(event.target.closest('[data-house-model]'));
   });
   return {render:(id,lesson)=>visuals[id](lesson),read};
 })();

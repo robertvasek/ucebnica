@@ -44,7 +44,7 @@ window.HouseScenes = (() => {
     k.box([2.86,1.45,-1.95],[.81,2.88,.115],'plaster',veryOpen?.18:.32);
     k.box([2.50,3.56,-1.58],[.11,1.37,.74],'plaster',.30);
   }
-  function ventilation(k,stage,{tags=true,items=true,showAll=false,reveal=true}={}) {
+  function ventilation(k,stage,{tags=true,items=false,showAll=false,reveal=true}={}) {
     M.house(k,{side:.28,items,covered:false});
     shaft(k);
     ventilationUnit(k);
@@ -93,7 +93,7 @@ window.HouseScenes = (() => {
     }
   }
   function install(k,choice,{tags=true,upper=true,reveal=true}={}) {
-    M.house(k,{side:.26,covered:false,upper});
+    M.house(k,{side:.26,covered:false,upper,items:false});
     shaft(k,{veryOpen:true});
     // A sliced service wall and a trench frame the real volumes around the runs.
     k.box([1.66,.57,-1.64],[1.13,1.13,.14],'plaster',.30);
@@ -164,7 +164,7 @@ window.HouseScenes = (() => {
     k.label(poor?'Voda u soklu':'Odtok podle návrhu',[5.25,-.28,3.30],C.water);
   }
   function heatHouse(k) {
-    M.house(k,{covered:false,items:true});
+    M.house(k,{covered:false,items:false});
     for(const [a,b] of [
       [[-4.55,.01,2.48],[-4.55,3.99,2.48]],[[-4.55,3.99,2.48],[0,5.64,2.48]],
       [[0,5.64,2.48],[4.55,3.99,2.48]],[[4.55,3.99,2.48],[4.55,.01,2.48]],
