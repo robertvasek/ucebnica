@@ -1,4 +1,4 @@
-// Sizes and test sections derived from the bundled official datasets.
+// Sizes of the bundled question banks and test sections for driving exams.
 window.EXAM_BANKS = {};
 window.EXAM_BANK_SIZES = {
   "vfl": 164,
@@ -7,7 +7,8 @@ window.EXAM_BANK_SIZES = {
   "vmp-c": 215,
   "credit": 1223,
   "insurance": 2019,
-  "drivers": 1136
+  "drivers": 1136,
+  "aws-saa-c03": 100
 };
 window.DRIVER_VARIANTS = {
   "A": {

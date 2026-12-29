@@ -247,8 +247,8 @@ function sourceLinks(set, detailed = false) {
   if (!set?.sources?.length) return '';
   return '<div class="exam-source' + (detailed ? ' panel' : '') + '"><span>' + icon('outward') + ' <strong>' +
     (set.sources.length === 1 ? 'Zdroj otázek' : 'Zdroje a podklady') + '</strong></span><div class="source-links">' +
-    set.sources.map(({label,url}) => '<a href="' + escapeHtml(url) + '" target="_blank" rel="noopener">' +
-      escapeHtml(label) + '</a>').join('') + '</div>' +
+    set.sources.map(({label,url}) => url ? '<a href="' + escapeHtml(url) + '" target="_blank" rel="noopener">' +
+      escapeHtml(label) + '</a>' : '<span>' + escapeHtml(label) + '</span>').join('') + '</div>' +
     (detailed && set.sourceNote ? '<p>' + escapeHtml(set.sourceNote) + '</p>' : '') + '</div>';
 }
 function questionExtras(q) {
@@ -342,8 +342,10 @@ function library(action) {
 }
 function examLibrary(action) {
   return '<div class="exam-grid">' + examCatalog.map(family =>
-    '<section class="panel exam-family exam-family--' + family.key + '"><div class="exam-cover"><img src="' +
-    escapeHtml(family.cover) + '" alt="" loading="lazy" decoding="async"></div><div class="exam-family-head"><h3>' + escapeHtml(family.title) +
+    '<section class="panel exam-family exam-family--' + family.key + '">' +
+    (family.cover ? '<div class="exam-cover"><img src="' + escapeHtml(family.cover) +
+      '" alt="" loading="lazy" decoding="async"></div>' : '') +
+    '<div class="exam-family-head"><h3>' + escapeHtml(family.title) +
     '</h3><small>' + escapeHtml(family.authority) + '</small></div><div class="exam-family-sets">' +
     family.sets.map(set => '<button type="button" class="exam-variant" data-action="' + action + '" data-value="' +
       escapeHtml(set.id) + '"><span><strong>' + escapeHtml(set.shortTitle) + '</strong><small>' +

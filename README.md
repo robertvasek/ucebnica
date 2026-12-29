@@ -48,6 +48,7 @@ Za prvním svislítkem je správná odpověď. Pokud je odpověď jen jedna, apl
 - **VMP** – motorová plavidla M/M20, plachetnice S/S20 a pobřežní plavba v oblasti C. Každá část má vlastní otázky a trénink s časovým a bodovým limitem.
 - **Autoškola** – elektronický věstník a ověřený výběr z cvičných eTestů pro A, B, B+E, C, C+E, D a D+E. Testy jednotlivých skupin používají 25 otázek, 30 minut a oficiální bodové hodnoty.
 - **Spotřebitelské úvěry a pojištění** – samostatné banky ČNB, včetně vícevýběru, případových studií a dostupných odůvodnění.
+- **AWS Solutions Architect – Associate (SAA-C03)** – 100 cvičných otázek s možnostmi odpovědí v angličtině, včetně vícevýběru.
 
 Zdroj je uvedený u každé připravené sady i v její bance otázek. Obrazové podklady autoškoly a VMP se načítají z webů vydavatelů. V bance je najdeš přes filtr **Jen otázky s obrázky nebo videi**.
 

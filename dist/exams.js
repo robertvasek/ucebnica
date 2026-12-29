@@ -135,5 +135,19 @@ window.EXAM_CATALOG = (() => {
     {key:'boats',title:'Vůdce malého plavidla',authority:'Státní plavební správa',icon:'book',cover:'covers/plavba.jpg',sets:navigation},
     {key:'drivers',title:'Autoškola',authority:'Ministerstvo dopravy',icon:'file',cover:'covers/autoskola.jpg',sets:drivers},
     {key:'finance',title:'Finanční distribuce',authority:'Česká národní banka',icon:'chart',cover:'covers/finance.jpg',sets:finance},
+    {
+      key:'aws',
+      title:'AWS certifikace',
+      authority:'Amazon Web Services',
+      icon:'file',
+      sets:[{
+        id:'aws-saa-c03',
+        shortTitle:'Solutions Architect – Associate (SAA-C03)',
+        title:'AWS Certified Solutions Architect – Associate (SAA-C03)',
+        description:'Cvičné otázky a možnosti odpovědí v angličtině.',
+        ...bundle('aws-saa-c03'),
+        sources:[{label:'Dodaný studijní PDF soubor pro SAA-C03'}],
+      }],
+    },
   ].map(family => ({...family,sets:family.sets.map(set => ({...set,cover:family.cover,icon:family.icon}))}));
 })();

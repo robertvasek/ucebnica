@@ -6,7 +6,9 @@
 - **Distribuce spotřebitelských úvěrů.** Zdroj: ČNB, soubor `SPOT_OTAZKY_ZSU_20250220130500.xml` a číselník ČNB. [ČNB – zkušební podklady](https://www.cnb.cz/cs/dohled-financni-trh/vykon-dohledu/povolovaci-a-schvalovaci-rizeni/povolovaci-a-schvalovaci-rizeni-podle-zakona-o-spotrebitelskem-uveru/zkousky-dle-zakona-c.-257-2016-sb.-o-spotrebitelskem-uveru/) · [IS SPOT](https://apl.cnb.cz/spt/r/spot/spot/home)
 - **Distribuce pojištění a zajištění.** Zdroj: ČNB, soubor `SPOT_OTAZKY_ZDPZ_20260820103200.xml` a číselníky ČNB. [ČNB – zkušební podklady](https://www.cnb.cz/cs/dohled-financni-trh/vykon-dohledu/povolovaci-a-schvalovaci-rizeni/povolovaci-a-schvalovaci-rizeni-pojistovaci-zprostredkovatele/Zkousky-dle-zakona-c.-170_2018-Sb.-o-distribuci-pojisteni-a-zajisteni/) · [IS SPOT](https://apl.cnb.cz/spt/r/spot/spot/home)
 
-Licence MIT v tomto repozitáři se vztahuje na vlastní kód, dokumentaci a doplněné cvičné možnosti. Přebírané otázky, odpovědi a média jsou připsány výše uvedeným vydavatelům.
+- **AWS Solutions Architect – Associate (SAA-C03).** Anglické znění otázek, možnosti a klíč správných odpovědí pocházejí z dodaného studijního PDF.
+
+Licence MIT v tomto repozitáři se vztahuje na vlastní kód, dokumentaci a doplněné cvičné možnosti. Zdroje převzatých otázek, odpovědí a médií jsou uvedené výše.
 
 ## Vizuální atlas létání
 
