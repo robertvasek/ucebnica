@@ -333,12 +333,24 @@ dialog .radio-row small { display: block; }
 .exam-cover img { width: 100%; height: 100%; display: block; object-fit: cover; object-position: center; }
 .exam-family--aviation .exam-cover img { object-position: 75% 54%; }
 .exam-family--drivers .exam-cover img { object-position: center 53%; }
+.exam-family--aws .exam-cover img { object-position: center 59%; }
 .exam-family-head { padding: 13px 15px 10px; }
 .exam-family-head h3 { font-size: 19px; }
 .exam-family-head small { display: block; font-size: 12px; margin-top: 2px; }
 .exam-family-sets { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 7px; padding: 0 15px 15px; }
 .exam-family--boats .exam-family-sets { grid-template-columns: repeat(3,minmax(0,1fr)); }
 .exam-family--drivers .exam-family-sets { grid-template-columns: repeat(4,minmax(0,1fr)); }
+.exam-family--aws .exam-family-sets { grid-template-columns: 1fr; }
+.exam-overview { margin-top: 16px; padding: 17px clamp(13px, 3vw, 22px); }
+.exam-overview h2 { font-size: 19px; }
+.exam-facts { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: 8px; margin: 12px 0; }
+.exam-facts > div { background: var(--bg); border: 1px solid var(--border); border-radius: 10px; padding: 10px; }
+.exam-facts dt { font-weight: 700; font-size: 13px; }
+.exam-facts dt strong { display: block; font-size: 32px; line-height: 1.12; color: var(--green-text); font-variant-numeric: tabular-nums; }
+.exam-facts dd { margin: 5px 0 0; font-size: 12px; color: var(--muted); }
+.exam-overview > a { display: inline-flex; align-items: center; gap: 4px; font-size: 13px; }
+.exam-overview > a .icon { width: 14px; height: 14px; }
+@media (max-width: 900px) { .exam-facts { grid-template-columns: repeat(2,minmax(0,1fr)); } }
 .exam-variant { display: flex; align-items: center; text-align: left; min-width: 0; min-height: 48px; padding: 6px 9px; border: 1px solid var(--border); border-radius: 9px; background: var(--bg); }
 .exam-variant:hover { border-color: var(--focus); background: var(--green-soft); }
 .exam-variant span { overflow-wrap: anywhere; }

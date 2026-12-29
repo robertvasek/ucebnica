@@ -5,6 +5,7 @@ const icons = {
   home: '<path d="m3 10 9-7 9 7v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M9 21v-6h6v6"/>',
   book: '<path d="M12 7v14M3 4h4a5 5 0 0 1 5 4 5 5 0 0 1 5-4h4v14h-4a5 5 0 0 0-5 3 5 5 0 0 0-5-3H3z"/>',
   chart: '<path d="M3 3v18h18M8 16v-3m5 3V8m5 8V5"/>',
+  questionBank: '<rect x="4" y="3" width="16" height="18" rx="3"/><path d="M9.1 9a3 3 0 0 1 5.8 1c0 1.8-2.9 2.2-2.9 4m0 3h.01"/>',
   plane: '<path d="M17 21v-8l4 2V12l-4-3V5a2 2 0 1 0-4 0v4l-8 3v3l8-2v8l-2 1h8z" transform="translate(-1 -1)"/>',
   plus: '<path d="M12 5v14M5 12h14"/>',
   moon: '<path d="M20.9 13.35A9 9 0 1 1 10.65 3.1a7 7 0 0 0 10.25 10.25Z"/>',
@@ -168,7 +169,7 @@ function render() {
     '<a href="#prehled" data-action="go" data-value="home" class="brand"><span class="brand-mark">' + icon('mark') + '</span>Učebnica</a>' +
     '<div class="nav-group">' + nav('Vytvořit kvíz','plus','go','home',page === 'home') +
     nav('Zkušební sady','file','go','catalog',page === 'catalog') +
-    nav('Banka otázek','book','go','bank',page === 'bank') +
+    nav('Banka otázek','questionBank','go','bank',page === 'bank') +
     '<a class="nav-button" href="#knihy"' + (page === 'books' ? ' aria-current="page"' : '') + '>' +
     icon('book') + '<span>Knihy</span></a>' + nav('Historie','chart','go','history',page === 'history') + '</div>' +
     (data.sets.length ? '<div class="nav-group"><p class="nav-label">Moje sady</p>' +
@@ -223,10 +224,10 @@ function setHome(set) {
     countText(set.questions.length) + '</span><h1>' + escapeHtml(set.heading || set.title) + '</h1><p>' +
     escapeHtml(set.description || 'Procvič si vlastní otázky a sleduj svůj pokrok.') +
     '</p><div class="button-row">' + makeButton('Spustit test','setup-test',{name:'file',style:'primary'}) +
-    makeButton('Procvičovat','setup-drill',{name:'bolt'}) + makeButton('Banka otázek','go',{name:'book',value:'bank'}) + '</div>' +
+    makeButton('Procvičovat','setup-drill',{name:'bolt'}) + makeButton('Banka otázek','go',{name:'questionBank',value:'bank'}) + '</div>' +
     (set.questions.some(hasMedia) ? '<button type="button" class="text-button media-link" data-action="bank-media">' +
       icon('image') + ' Otázky s obrázky nebo videi ' + icon('next') + '</button>' : '') + '</div></section>' +
-    sourceLinks(set,true) +
+    (set.examRules ? examOverview(set) : '') + sourceLinks(set,true) +
     (set.bookLink ? '<div class="exam-source"><a href="' + set.bookLink + '">' + icon('book') +
       ' Zpět k příručce</a></div>' : '') +
     (running?.setId === set.id ? resumeCard(running) : '') +
@@ -242,6 +243,14 @@ function setHome(set) {
     ring(percent(learned,set.questions.length)) + '<div class="progress-info"><strong>' + learned + ' z ' +
     set.questions.length + ' otázek zvládnuto</strong><p>' + (toRepeat ? 'K zopakování · ' + countText(toRepeat) : 'Podle posledních odpovědí') +
     '</p><button class="text-button" data-action="go" data-value="history">Zobrazit historii ' + icon('next') + '</button></div></div></section></div>';
+}
+function examOverview(set) {
+  return '<section class="panel exam-overview" aria-labelledby="exam-overview-title">' +
+    '<h2 id="exam-overview-title">Jak probíhá zkouška</h2><dl class="exam-facts">' +
+    set.examRules.map(({value,label,detail}) => '<div><dt><strong>' + escapeHtml(value) + '</strong> ' +
+      escapeHtml(label) + '</dt><dd>' + escapeHtml(detail) + '</dd></div>').join('') +
+    '</dl><a href="' + escapeHtml(set.examGuide) + '" target="_blank" rel="noopener">Oficiální příručka AWS ' +
+    icon('outward') + '</a></section>';
 }
 function sourceLinks(set, detailed = false) {
   if (!set?.sources?.length) return '';
@@ -779,7 +788,7 @@ function result() {
   return '<div class="narrow"><section class="panel form-panel"><div class="result-head">' + ring(pct) +
     '<div><small>' + escapeHtml(entry.label) + ' · ' + escapeHtml(entry.title) + '</small><h1>' +
     (simulation?.topicMinimum ? (passed ? 'Písemná část splněna' : 'Písemná část nesplněna') :
-      simulation ? (passed ? 'Limit testu splněn' : 'Limit testu nesplněn') : 'Hotovo') +
+      simulation?.minimumPoints ? (passed ? 'Limit testu splněn' : 'Limit testu nesplněn') : 'Hotovo') +
     '</h1><p>' + detail + (entry.expired ? ' · čas vypršel' : '') + '</p></div></div>' +
     '<div class="result-topics">' + entry.byTopic.map(({topic, correct, total}) =>
       '<div class="result-topic"><span>' + escapeHtml(topic) + '</span><strong class="' +

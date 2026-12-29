@@ -140,6 +140,7 @@ window.EXAM_CATALOG = (() => {
       title:'AWS certifikace',
       authority:'Amazon Web Services',
       icon:'file',
+      cover:'covers/aws-saa-c03.jpg',
       sets:[{
         id:'aws-saa-c03',
         shortTitle:'Solutions Architect – Associate (SAA-C03)',
@@ -147,6 +148,19 @@ window.EXAM_CATALOG = (() => {
         description:'Cvičné otázky a možnosti odpovědí v angličtině.',
         ...bundle('aws-saa-c03'),
         sources:[{label:'Dodaný studijní PDF soubor pro SAA-C03'}],
+        examRules:[
+          {value:'65', label:'otázek', detail:'130 minut, v průměru 2 minuty na otázku.'},
+          {value:'50', label:'hodnocených otázek', detail:'Zbývajících 15 se nehodnotí. Ve zkoušce nejsou označené.'},
+          {value:'720', label:'bodů k úspěchu', detail:'Na škále od 100 do 1 000 bodů.'},
+          {value:'0', label:'trestných bodů za tip', detail:'Prázdná odpověď se počítá jako chybná. Vyplatí se odpovědět na vše.'},
+        ],
+        examGuide:'https://docs.aws.amazon.com/aws-certification/latest/solutions-architect-associate-03/solutions-architect-associate-03.html',
+        simulation:{
+          label:'Trénink na čas',
+          description:'65 otázek · 130 min · výsledek podle všech odpovědí',
+          count:65,
+          minutes:130,
+        },
       }],
     },
   ].map(family => ({...family,sets:family.sets.map(set => ({...set,cover:family.cover,icon:family.icon}))}));
